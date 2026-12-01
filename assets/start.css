@@ -1,38 +1,43 @@
 /* world start: you are in orbit. The live Earth, its moon and satellites, the sun behind it, deep space all round. */
 html, body { background: #02040a; }
-.st { position: relative; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; isolation: isolate; background: #02040a; }
+.st { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; isolation: isolate; background: #02040a; }
 #space, #earth, #orbit, #earthFx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #space { z-index: 0; }
 #earth { z-index: 1; opacity: 0; animation: sfin 1.8s .35s ease forwards; }
 #orbit { z-index: 2; pointer-events: none; }
 #earthFx { z-index: 3; }
 .st::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none;
-  background: radial-gradient(130% 90% at 50% 47%, transparent 58%, rgba(2,4,10,.42) 84%, rgba(2,4,10,.85) 100%); }
+  background: radial-gradient(130% 90% at 50% 50%, transparent 58%, rgba(2,4,10,.42) 84%, rgba(2,4,10,.85) 100%); }
 @keyframes sfin { to { opacity: 1; } }
 .st.nogl #earth { display: none; }
 
-/* the wordmark floats on the planet */
-.ctr { position: absolute; left: 0; right: 0; top: var(--cy, 47%); z-index: 6; text-align: center; pointer-events: none; transform: translate3d(var(--px, 0px), calc(-54% + var(--py, 0px)), 0); will-change: transform; }
-.wmk { font: 800 clamp(78px, 11.5vw, 180px)/.86 var(--sans); font-variation-settings: 'opsz' 32; letter-spacing: -.07em; color: #f3f6fa;
+/* the wordmark, the line under it and the two doors float on the planet */
+.ctr { position: absolute; left: 0; right: 0; top: var(--cy, 50%); z-index: 6; text-align: center; pointer-events: none; padding: 0 16px;
+  transform: translate3d(var(--px, 0px), calc(-50% + var(--py, 0px)), 0); will-change: transform; }
+.wmk { position: relative; display: inline-block; font: 800 clamp(78px, 11.5vw, 180px)/.86 var(--sans); font-variation-settings: 'opsz' 32; font-kerning: none; letter-spacing: -.07em; color: #f3f6fa;
   text-shadow: 0 4px 46px rgba(2,4,10,.9), 0 0 2px rgba(2,4,10,.6); }
 .wmk span { display: inline-block; opacity: 0; transform: translateY(.3em) scale(.96); filter: blur(10px); animation: lt 1.1s cubic-bezier(.2,.8,.2,1) forwards; }
 .wmk span:nth-child(1) { animation-delay: 1.05s; } .wmk span:nth-child(2) { animation-delay: 1.13s; } .wmk span:nth-child(3) { animation-delay: 1.21s; } .wmk span:nth-child(4) { animation-delay: 1.29s; } .wmk span:nth-child(5) { animation-delay: 1.37s; }
 @keyframes lt { to { opacity: 1; transform: none; filter: blur(0); } }
+/* a slow light sweeping across the letters, like sunlight off a hull */
+.wmk::after { content: attr(data-t); position: absolute; left: 0; top: 0; white-space: nowrap; color: #fff; pointer-events: none; font-kerning: none;
+  text-shadow: 0 0 26px rgba(170,200,255,.65), 0 0 2px rgba(255,255,255,.8);
+  -webkit-mask-image: linear-gradient(105deg, transparent 0 42%, #000 50%, transparent 58% 100%); mask-image: linear-gradient(105deg, transparent 0 42%, #000 50%, transparent 58% 100%);
+  -webkit-mask-size: 320% 100%; mask-size: 320% 100%; -webkit-mask-position: 120% 0; mask-position: 120% 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  animation: sweep 7.5s 3.4s ease-in-out infinite; }
+@keyframes sweep { 0% { -webkit-mask-position: 120% 0; mask-position: 120% 0; } 42%, 100% { -webkit-mask-position: -20% 0; mask-position: -20% 0; } }
 .slog { margin-top: 18px; font: 600 clamp(16px, 1.65vw, 23px)/1.3 var(--sans); letter-spacing: -.02em; color: #eef2f6; text-shadow: 0 2px 18px rgba(2,4,10,.95);
   opacity: 0; animation: sfin 1s 1.8s ease forwards; }
 .slog span { color: rgba(238,242,246,.62); }
-
-/* the two doors */
-.foot { position: absolute; left: 0; right: 0; bottom: max(32px, env(safe-area-inset-bottom)); z-index: 8; display: flex; justify-content: center; padding: 0 16px; opacity: 0; animation: sfin 1s 2.1s ease forwards; }
-.foot .bts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.foot .btn { height: 50px; padding: 0 26px; font-size: 15px; }
-.foot .btn.go { box-shadow: 0 10px 44px rgba(127,163,255,.2); }
-.foot .btn.go2 { background: rgba(4,6,13,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ctr .bts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 28px; pointer-events: auto; opacity: 0; animation: btin .9s 2.15s cubic-bezier(.2,.9,.3,1.1) forwards; }
+@keyframes btin { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+.ctr .btn { height: 50px; padding: 0 26px; font-size: 15px; }
+.ctr .btn.go { box-shadow: 0 10px 44px rgba(127,163,255,.22); }
+.ctr .btn.go2 { background: rgba(4,6,13,.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 
 @media (max-width: 760px) {
   .wmk { font-size: clamp(64px, 21vw, 92px); }
-  .slog { margin-top: 12px; font-size: 15.5px; padding: 0 18px; }
-  .foot { bottom: max(22px, env(safe-area-inset-bottom)); }
-  .foot .bts { width: 100%; flex-wrap: nowrap; } .foot .btn { flex: 1 1 0; padding: 0 12px; height: 50px; font-size: 14.5px; }
+  .slog { margin-top: 12px; font-size: 15.5px; }
+  .ctr .bts { margin-top: 22px; flex-wrap: nowrap; } .ctr .btn { flex: 0 1 auto; padding: 0 16px; height: 48px; font-size: 14px; }
 }
-@media (prefers-reduced-motion: reduce) { #earth, .slog, .foot, .wmk span { opacity: 1; animation: none; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { #earth, .slog, .ctr .bts, .wmk span { opacity: 1; animation: none; transform: none; filter: none; } .wmk::after { display: none; } }
