@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>world · Status</title>
+<meta name="description" content="Every data source behind world, checked live from your browser: Hyperliquid's API and websocket, every market venue, candles, the leaderboard, your clock.">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=1"><link rel="icon" href="/favicon.ico?v=1" sizes="any"><link rel="apple-touch-icon" href="/fav-180.png?v=1">
+<meta property="og:title" content="world · Status"><meta property="og:image" content="https://world-markets-iota.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/m.css?v=3">
+<style>
+.stw { width: min(1100px, calc(100% - 40px)); margin: 0 auto; padding: 112px 0 80px; }
+.stw .h2 { max-width: 20ch; } .stw .lede { max-width: 62ch; }
+.sall { display: flex; align-items: center; gap: 16px; margin-top: 34px; padding: 20px 22px; border-radius: 18px; border: 1px solid rgba(69,230,160,.4); background: linear-gradient(90deg, rgba(69,230,160,.08), rgba(11,17,30,.75)); }
+.sall.warn { border-color: rgba(255,176,102,.5); background: linear-gradient(90deg, rgba(255,176,102,.08), rgba(11,17,30,.75)); } .sall.bad { border-color: rgba(255,107,120,.5); background: linear-gradient(90deg, rgba(255,107,120,.08), rgba(11,17,30,.75)); }
+.sall i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 5px rgba(69,230,160,.15); animation: sblink 2s ease-in-out infinite; }
+.sall.warn i { background: var(--warm); box-shadow: 0 0 0 5px rgba(255,176,102,.15); } .sall.bad i { background: var(--dn); box-shadow: 0 0 0 5px rgba(255,107,120,.15); }
+@keyframes sblink { 50% { opacity: .45; } }
+.sall b { font-size: 19px; } .sall small { display: block; color: var(--mu); font-size: 13px; margin-top: 3px; } .sall .sr { margin-left: auto; text-align: right; font: 500 12px var(--mono); color: var(--mu); }
+.sg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.pc2 { padding: 18px 18px 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(11,17,30,.75); }
+.pc2 .ph { display: flex; align-items: center; gap: 10px; } .pc2 .ph i { width: 9px; height: 9px; border-radius: 50%; background: var(--di); flex: none; }
+.pc2.ok .ph i { background: var(--up); } .pc2.slow .ph i { background: var(--warm); } .pc2.down .ph i { background: var(--dn); }
+.pc2 .ph b { font-size: 15px; } .pc2 .ph em { margin-left: auto; font: 500 11px var(--mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); }
+.pc2.ok .ph em { color: var(--up); } .pc2.slow .ph em { color: var(--warm); } .pc2.down .ph em { color: var(--dn); }
+.pc2 .pv { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-top: 14px; }
+.pc2 .pv b { font: 500 30px/1 var(--mono); letter-spacing: -.03em; } .pc2 .pv b small { font-size: 13px; color: var(--mu); margin-left: 4px; }
+.pc2 .pv svg { flex: none; }
+.pc2 .pd { margin-top: 12px; color: var(--mu); font-size: 13px; line-height: 1.5; min-height: 39px; }
+.pc2 .pd b { color: var(--tx); font-weight: 500; font-family: var(--mono); font-size: 12.5px; }
+.pc2 .pt { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(27,36,56,.7); color: var(--di); font: 500 11px var(--mono); display: flex; justify-content: space-between; gap: 10px; }
+.ven { margin-top: 26px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.ven .vr { display: grid; grid-template-columns: minmax(0, 1.2fr) 100px 110px minmax(0, 1fr); gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(27,36,56,.7); font-size: 14px; align-items: center; }
+.ven .vr:last-child { border-bottom: 0; } .ven .vr.hd { font: 500 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--di); background: rgba(16,24,40,.6); }
+.ven .m { font-family: var(--mono); font-size: 13px; } .ven .mu { color: var(--mu); }
+.log { margin-top: 26px; border: 1px solid var(--line); border-radius: 16px; background: #05070d; padding: 12px 0; max-height: 260px; overflow-y: auto; font: 500 12px/1.7 var(--mono); }
+.log div { padding: 0 16px; color: var(--mu); } .log div b { color: var(--tx); font-weight: 500; } .log .e { color: var(--dn); } .log .s { color: var(--warm); }
+.sec2 { margin-top: 54px; } .sec2 h3 { font: 650 22px/1.2 var(--sans); letter-spacing: -.02em; } .sec2 > p { color: var(--mu); font-size: 14.5px; margin-top: 8px; max-width: 64ch; }
+@media (max-width: 760px) { .sg { grid-template-columns: minmax(0, 1fr); } .ven .vr { grid-template-columns: minmax(0, 1fr) 80px 90px; } .ven .vr > :nth-child(4) { display: none; } .sall .sr { display: none; } }
+</style>
+</head>
+<body data-page="status">
+<main class="stw">
+  <div class="eyebrow"><b>●</b>Status</div>
+  <h1 class="h2">Every data source, <span>checked live from your browser.</span></h1>
+  <p class="lede">world has no database of its own: every number comes straight from Hyperliquid or is worked out on your device. This page runs the same requests the site runs, every fifteen seconds, and times them.</p>
+  <div class="sall" id="sall"><i></i><div><b id="sallT">Running the first checks…</b><small id="sallS">Each check is a real request from your browser.</small></div><div class="sr" id="sallR"></div></div>
+  <div class="sg" id="sg"></div>
+  <div class="sec2"><h3>Market venues</h3><p>Hyperliquid's own perps plus the HIP-3 venues that list stocks, indices, metals, oil and currencies. Read with one request per venue.</p><div class="ven" id="ven"><div class="vr hd"><span>Venue</span><span>Markets</span><span>Answered in</span><span>Traded, 24h</span></div></div></div>
+  <div class="sec2"><h3>This visit's log</h3><p>Every check this page has run since you opened it, newest first.</p><div class="log" id="log"></div></div>
+</main>
+<script src="/assets/m.js?v=3"></script>
+<script src="/assets/sky.js?v=1"></script>
+<script src="/assets/w.js?v=1"></script>
+<script>
+// world status: the site's real data sources, probed from this browser on a loop
+(() => {
+  const { $, esc, usd } = M, HL = 'https://api.hyperliquid.xyz/info', NOW = () => Date.now(), two = v => String(v).padStart(2, '0');
+  const post = async body => { const t0 = performance.now(), r = await fetch(HL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); return { j, ms: performance.now() - t0 }; };
+  const P = [
+    { k: 'mids', t: 'Prices', sub: 'allMids on api.hyperliquid.xyz', slow: 900,
+      run: async () => { const { j, ms } = await post({ type: 'allMids' }); const n = Object.keys(j || {}).length; return { ms, d: `<b>${n.toLocaleString('en-US')}</b> mid prices in one answer` }; } },
+    { k: 'meta', t: 'Markets', sub: 'metaAndAssetCtxs, Hyperliquid perps', slow: 1200,
+      run: async () => { const { j, ms } = await post({ type: 'metaAndAssetCtxs' }); const n = j && j[0] && j[0].universe ? j[0].universe.length : 0; return { ms, d: `<b>${n}</b> markets with price, funding, volume and open interest` }; } },
+    { k: 'candles', t: 'Candles', sub: 'candleSnapshot, BTC, 1 minute', slow: 1200,
+      run: async () => { const now = NOW(), { j, ms } = await post({ type: 'candleSnapshot', req: { coin: 'BTC', interval: '1m', startTime: now - 10 * 60e3, endTime: now } }); const last = (j || []).slice(-1)[0]; const age = last ? (now - +last.t) / 1000 : null;
+        if (age == null) throw new Error('no candles returned'); return { ms, d: `Latest candle opened <b>${Math.round(age)}s</b> ago, ${j.length} candles in the last 10 minutes`, warn: age > 180 }; } },
+    { k: 'ws', t: 'Live trades', sub: 'websocket, wss://api.hyperliquid.xyz/ws', slow: 2500,
+      run: () => new Promise((res, rej) => { const t0 = performance.now(); let ws, done = false, n = 0; const end = (e, v) => { if (done) return; done = true; try { ws.close(); } catch (x) { } e ? rej(e) : res(v); };
+        try { ws = new WebSocket('wss://api.hyperliquid.xyz/ws'); } catch (e) { return rej(e); }
+        const to = setTimeout(() => end(new Error('no trade in 8 seconds')), 8000);
+        ws.onopen = () => ws.send(JSON.stringify({ method: 'subscribe', subscription: { type: 'trades', coin: 'BTC' } }));
+        ws.onmessage = m => { let x; try { x = JSON.parse(m.data); } catch (e) { return; } if (x.channel !== 'trades') return; n++; if (n === 1) { clearTimeout(to); const ms = performance.now() - t0; const L = x.data || []; end(null, { ms, d: `Connected, subscribed and got <b>${L.length}</b> BTC trades back. Time to the first trades shown.` }); } };
+        ws.onerror = () => end(new Error('websocket error')); }) },
+    { k: 'top', t: 'Leaderboard', sub: "world's /api/top, from Hyperliquid's stats", slow: 2500,
+      run: async () => { const t0 = performance.now(), r = await fetch('/api/top', { cache: 'no-store' }), ms = performance.now() - t0; if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(), age = (NOW() - j.asOf) / 60000; const dh = r.headers.get('date'); if (dh) SKEW = NOW() - new Date(dh).getTime();
+        return { ms, d: `<b>${(j.traders || 0).toLocaleString('en-US')}</b> accounts ranked, list updated <b>${age < 1 ? 'under a minute' : Math.round(age) + ' min'}</b> ago`, warn: age > 30 }; } },
+    { k: 'clock', t: 'Your clock and the sun', sub: 'computed on this device', slow: 1e9,
+      run: async () => { const t0 = performance.now(), s = W.sun(), o = W.EX.filter(e => W.state(e).open).length, ms = performance.now() - t0, sk = SKEW == null ? 'not measured yet' : (Math.abs(SKEW) < 1500 ? 'in step with the server' : `${(SKEW / 1000).toFixed(1)}s ${SKEW > 0 ? 'ahead of' : 'behind'} the server`);
+        return { ms, d: `Your clock is <b>${sk}</b>. Sun overhead at <b>${Math.abs(s.lat).toFixed(1)}°${s.lat >= 0 ? 'N' : 'S'} ${Math.abs(s.lon).toFixed(1)}°${s.lon >= 0 ? 'E' : 'W'}</b>, ${o} of 12 exchanges open.`, warn: SKEW != null && Math.abs(SKEW) > 5000 }; } }];
+  let SKEW = null; const H = {}, RUNS = { n: 0, bad: 0 };
+  $('#sg').innerHTML = P.map(p => `<div class="pc2" data-k="${p.k}"><div class="ph"><i></i><b>${esc(p.t)}</b><em>waiting</em></div><div class="pv"><b>—</b><svg width="140" height="34" viewBox="0 0 140 34"></svg></div><div class="pd">${esc(p.sub)}</div><div class="pt"><span>${esc(p.sub)}</span><span data-k="at"></span></div></div>`).join('');
+  const log = (cl, t) => { const d = new Date(), el = document.createElement('div'); if (cl) el.className = cl; el.innerHTML = `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}  ${t}`; $('#log').prepend(el); while ($('#log').children.length > 80) $('#log').lastChild.remove(); };
+  function spark(k) { const a = H[k] || []; if (a.length < 2) return ''; const mx = Math.max(...a.map(x => x.ms || 0), 1); return `<polyline points="${a.map((x, i) => `${(i / (a.length - 1) * 138 + 1).toFixed(1)},${(32 - (x.ms || 0) / mx * 28).toFixed(1)}`).join(' ')}" fill="none" stroke="rgba(127,163,255,.8)" stroke-width="1.6" stroke-linejoin="round"/>` + a.map((x, i) => x.err ? `<circle cx="${(i / (a.length - 1) * 138 + 1).toFixed(1)}" cy="30" r="2.6" fill="#ff6b78"/>` : '').join(''); }
+  async function check(p) {
+    const el = $(`.pc2[data-k="${p.k}"]`), em = el.querySelector('em'); let st, v;
+    try { v = await p.run(); st = v.warn || v.ms > p.slow ? 'slow' : 'ok'; } catch (e) { v = { ms: null, d: 'Failed: ' + esc(e.message || String(e)), err: true }; st = 'down'; }
+    RUNS.n++; if (st === 'down') RUNS.bad++; (H[p.k] = H[p.k] || []).push({ ms: v.ms, err: !!v.err }); if (H[p.k].length > 24) H[p.k].shift();
+    el.className = 'pc2 ' + st; em.textContent = st === 'ok' ? 'normal' : st === 'slow' ? 'slow' : 'down';
+    el.querySelector('.pv b').innerHTML = v.ms == null ? '—' : `${v.ms < 10 ? v.ms.toFixed(1) : Math.round(v.ms)}<small>ms</small>`; el.querySelector('.pv svg').innerHTML = spark(p.k);
+    el.querySelector('.pd').innerHTML = v.d; const d = new Date(); el.querySelector('[data-k="at"]').textContent = `checked ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
+    log(st === 'down' ? 'e' : st === 'slow' ? 's' : '', `<b>${esc(p.t)}</b> ${st === 'down' ? 'failed' : (v.ms < 10 ? v.ms.toFixed(1) : Math.round(v.ms)) + ' ms'}${st === 'slow' ? ' (slow)' : ''}`);
+    return st;
+  }
+  async function round() {
+    const S = []; for (const p of P) S.push(await check(p));
+    const down = S.filter(s => s === 'down').length, slow = S.filter(s => s === 'slow').length, el = $('#sall');
+    el.className = 'sall' + (down ? ' bad' : slow ? ' warn' : ''); $('#sallT').textContent = down ? `${down} of ${P.length} checks failing` : slow ? `Working, ${slow} slow` : 'All systems normal';
+    $('#sallS').textContent = down ? 'Pages that need the failing source will show an offline state until it answers again.' : 'Every source answered. Numbers on world are live.'; $('#sallR').innerHTML = `${RUNS.n} checks this visit<br>${RUNS.bad} failed`;
+  }
+  async function venues() {
+    let dx = []; try { const { j } = await post({ type: 'perpDexs' }); dx = (j || []).map(d => d ? d.name : ''); } catch (e) { dx = ['']; }
+    const rows = [];
+    for (const d of dx) { try { const { j, ms } = await post(d ? { type: 'metaAndAssetCtxs', dex: d } : { type: 'metaAndAssetCtxs' }); const u = j[0].universe || [], c = j[1] || [], vol = c.reduce((a, x) => a + (+x.dayNtlVlm || 0), 0);
+        rows.push(`<div class="vr"><span><b>${d ? esc(d) : 'Hyperliquid'}</b><small class="mu" style="display:block;font-size:12px">${d ? 'HIP-3 venue' : 'core perps'}</small></span><span class="m">${u.length}</span><span class="m">${Math.round(ms)} ms</span><span class="m mu">${usd(vol)}</span></div>`); }
+      catch (e) { rows.push(`<div class="vr"><span><b>${esc(d || 'Hyperliquid')}</b></span><span class="m">—</span><span class="m" style="color:var(--dn)">failed</span><span></span></div>`); } }
+    $('#ven').insertAdjacentHTML('beforeend', rows.join(''));
+  }
+  round(); venues(); setInterval(() => { if (!document.hidden) round(); }, 15000);
+})();
+</script>
+</body>
+</html>

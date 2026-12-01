@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>world · Developers</title>
+<meta name="description" content="How world fetches every number, with the exact requests: markets, prices, candles, the bell price, live trades over the websocket, exchange hours and the sun. Run each one in your browser.">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=1"><link rel="icon" href="/favicon.ico?v=1" sizes="any"><link rel="apple-touch-icon" href="/fav-180.png?v=1">
+<meta property="og:title" content="world · Developers"><meta property="og:image" content="https://world-markets-iota.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/m.css?v=3">
+<style>
+.dvw { width: min(1100px, calc(100% - 40px)); margin: 0 auto; padding: 112px 0 80px; }
+.dvw .h2 { max-width: 20ch; } .dvw .lede { max-width: 64ch; }
+.dvi { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; } .dvi span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(11,17,30,.75); font: 500 12px var(--mono); color: var(--mu); } .dvi b { color: var(--tx); font-weight: 500; }
+.rq { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 0; margin-top: 22px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: rgba(9,14,26,.85); }
+.rq + .rq { margin-top: 16px; }
+.rqa { padding: 22px; border-right: 1px solid var(--line); }
+.rqa .no { font: 500 11px var(--mono); letter-spacing: .12em; color: #ffd59a; text-transform: uppercase; } .rqa h3 { font: 650 20px/1.2 var(--sans); letter-spacing: -.02em; margin-top: 8px; }
+.rqa p { color: var(--mu); font-size: 14px; line-height: 1.6; margin-top: 10px; } .rqa p b { color: var(--tx); } .rqa code { font: 12.5px var(--mono); color: var(--tx); background: var(--s2); border: 1px solid var(--line2); border-radius: 6px; padding: 1px 6px; }
+.rqa .used { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; } .rqa .used a { font-size: 12px; color: var(--mu); padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; } .rqa .used a:hover { color: var(--tx); border-color: var(--line2); }
+.rqb { display: flex; flex-direction: column; min-width: 0; }
+.cd { position: relative; margin: 0; padding: 18px 18px 16px; font: 500 12.5px/1.65 var(--mono); color: #c9d4e8; background: #05070d; border-bottom: 1px solid var(--line); overflow-x: auto; white-space: pre; }
+.cd .k { color: #9fb6ff; } .cd .s { color: #ffd59a; } .cd .c { color: #5c6782; } .cd .n { color: var(--up); }
+.rqt { display: flex; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: rgba(16,24,40,.55); align-items: center; }
+.rqt button { height: 34px; padding: 0 14px; border-radius: 999px; font: 600 12.5px var(--sans); border: 1px solid var(--line2); color: var(--tx); background: var(--s2); }
+.rqt button.go { background: var(--tx); color: #070a12; border-color: var(--tx); } .rqt button:disabled { opacity: .55; cursor: default; }
+.rqt small { margin-left: auto; font: 500 11.5px var(--mono); color: var(--mu); }
+.out { flex: 1; margin: 0; padding: 14px 18px; min-height: 120px; max-height: 300px; overflow: auto; font: 500 12px/1.6 var(--mono); color: var(--mu); white-space: pre-wrap; word-break: break-word; }
+.out.ok { color: #c9d4e8; } .out.err { color: var(--dn); }
+@media (max-width: 900px) { .rq { grid-template-columns: minmax(0, 1fr); } .rqa { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body data-page="developers">
+<main class="dvw">
+  <div class="eyebrow"><b>●</b>Developers</div>
+  <h1 class="h2">Every number on world, <span>and the request behind it.</span></h1>
+  <p class="lede">world runs in your browser against Hyperliquid's public API. There's no account and no key. These are the exact requests the site makes. Press run and your browser makes the real call and shows the answer, trimmed to fit.</p>
+  <div class="dvi"><span>Endpoint <b>POST https://api.hyperliquid.xyz/info</b></span><span>Websocket <b>wss://api.hyperliquid.xyz/ws</b></span><span>Auth <b>none</b></span></div>
+  <div id="rqs"></div>
+</main>
+<script src="/assets/m.js?v=3"></script>
+<script src="/assets/sky.js?v=1"></script>
+<script src="/assets/w.js?v=1"></script>
+<script>
+// world developers: each card is a real request; run executes it from this browser and prints the answer
+(() => {
+  const { $, $$, esc } = M, HL = 'https://api.hyperliquid.xyz/info', NOW = () => Date.now();
+  // one pass, left to right, so a // inside a string stays a string and words inside a comment stay a comment
+  const TOK = /(\/\/[^\n]*)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(const|let|await|async|new|return|for|of|if|else|function|true|false|null)\b|\b(\d+(?:\.\d+)?(?:e\d+)?)\b/g;
+  const hi = s => { let out = '', i = 0; s.replace(TOK, (m, c, st, k, n, off) => { out += esc(s.slice(i, off)) + (c ? `<span class="c">${esc(c)}</span>` : st ? `<span class="s">${esc(st)}</span>` : k ? `<span class="k">${k}</span>` : `<span class="n">${n}</span>`); i = off + m.length; return m; }); return out + esc(s.slice(i)); };
+  const post = async b => { const t0 = performance.now(), r = await fetch(HL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); if (!r.ok) throw new Error('HTTP ' + r.status); return { j: await r.json(), ms: performance.now() - t0 }; };
+  const trim = (v, n = 1800) => { const s = JSON.stringify(v, null, 2); return s.length > n ? s.slice(0, n) + '\n… trimmed, ' + s.length.toLocaleString('en-US') + ' characters in full' : s; };
+  let PICK = null; const pick = async () => { if (PICK) return PICK; const A = await M.markets(); PICK = A.filter(r => W.home(r).kind === 'exchange' && W.home(r).ex.k !== 'NYSE').sort((a, b) => b.vol - a.vol)[0] || A.filter(r => W.home(r).kind === 'exchange').sort((a, b) => b.vol - a.vol)[0]; return PICK; };
+  const RQ = [
+    { t: 'Every market, with its price, funding and volume', used: [['Markets', '/markets'], ['Heatmap', '/heat'], ['Terminal', '/app']],
+      p: 'One request per venue. Hyperliquid\'s own perps come back with no <code>dex</code>; the HIP-3 venues that list stocks, indices and commodities each have a name, listed by <code>perpDexs</code>.',
+      code: `// the markets of one HIP-3 venue (leave dex out for Hyperliquid's own perps)
+const r = await fetch('https://api.hyperliquid.xyz/info', {
+  method: 'POST', headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ type: 'metaAndAssetCtxs', dex: 'xyz' })
+});
+const [meta, ctxs] = await r.json();
+// meta.universe[i].name ↔ ctxs[i].markPx, funding, dayNtlVlm, openInterest`,
+      run: async () => { const { j, ms } = await post({ type: 'metaAndAssetCtxs', dex: 'xyz' }); const u = j[0].universe, c = j[1]; return { ms, out: `${u.length} markets on the xyz venue. The first three:\n` + trim(u.slice(0, 3).map((m, i) => ({ name: m.name, szDecimals: m.szDecimals, maxLeverage: m.maxLeverage, markPx: c[i].markPx, funding: c[i].funding, dayNtlVlm: c[i].dayNtlVlm, openInterest: c[i].openInterest }))) }; } },
+    { t: 'Every mid price at once', used: [['Every page', '/']],
+      p: 'Polled every five seconds by the pages that show prices. One object, one price per market.',
+      code: `const mids = await (await fetch('https://api.hyperliquid.xyz/info', {
+  method: 'POST', headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ type: 'allMids' })
+})).json();
+// { "BTC": "…", "ETH": "…", … }`,
+      run: async () => { const { j, ms } = await post({ type: 'allMids' }); const k = Object.keys(j); return { ms, out: `${k.length} prices. A few of them:\n` + trim(Object.fromEntries(['BTC', 'ETH', 'SOL', 'HYPE'].filter(x => j[x]).map(x => [x, j[x]]))) }; } },
+    { t: 'The bell price', used: [['Night shift', '/night'], ['Earth', '/earth'], ['Cities', '/cities']],
+      p: 'world works out when the home exchange last closed, asks for 30-minute candles from half an hour before that bell until now, and takes the close of the candle that ended at the bell. Run it to see it done for the busiest market whose exchange isn\'t New York.',
+      code: `const bell = lastClosingBell(exchange);        // from the exchange's own hours
+const candles = await info({ type: 'candleSnapshot', req: {
+  coin, interval: '30m', startTime: bell - 30 * 60e3, endTime: Date.now()
+}});
+const atBell = candles.filter(c => c.t + 30 * 60e3 <= bell).pop();
+const sinceTheBell = priceNow / atBell.c - 1;`,
+      run: async () => { const r = await pick(); if (!r) throw new Error('no market found'); const h = W.home(r), s = W.state(h.ex); if (!s.bell) throw new Error('no bell yet');
+        const { j, ms } = await post({ type: 'candleSnapshot', req: { coin: r.coin, interval: '30m', startTime: s.bell - 30 * 60e3, endTime: NOW() } }); const cs = j.map(x => ({ t: +x.t, c: +x.c })); const at = cs.filter(x => x.t + 30 * 60e3 <= s.bell).pop() || cs[0]; const now = cs.length ? cs[cs.length - 1].c : null; const bt = W.parts(h.ex.tz, s.bell);
+        return { ms, out: trim({ market: r.coin, follows: h.ex.name + ', ' + h.ex.city, lastClosingBell: `${String(bt.h).padStart(2, '0')}:${String(bt.mi).padStart(2, '0')} ${h.ex.city} time (${W.ago(NOW() - s.bell)})`, exchangeOpenNow: s.open, candlesReturned: cs.length, bellPrice: at && at.c, latestClose: now, sinceTheBell: at && now ? ((now / at.c - 1) * 100).toFixed(2) + '%' : null }) }; } },
+    { t: 'Live trades over the websocket', used: [['Earth', '/earth'], ['Home', '/'], ['Terminal', '/app']],
+      p: 'Subscribe once and Hyperliquid pushes every print. The first message is a snapshot of recent trades, which world skips. Run it to stream BTC for five seconds.',
+      code: `const ws = new WebSocket('wss://api.hyperliquid.xyz/ws');
+ws.onopen = () => ws.send(JSON.stringify({
+  method: 'subscribe', subscription: { type: 'trades', coin: 'BTC' }
+}));
+ws.onmessage = e => { const m = JSON.parse(e.data);
+  if (m.channel === 'trades') for (const t of m.data) show(t.side, t.px, t.sz); };`,
+      run: () => new Promise((res, rej) => { const t0 = performance.now(), L = []; let first = true, ws; try { ws = new WebSocket('wss://api.hyperliquid.xyz/ws'); } catch (e) { return rej(e); }
+        ws.onopen = () => ws.send(JSON.stringify({ method: 'subscribe', subscription: { type: 'trades', coin: 'BTC' } }));
+        ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.channel !== 'trades') return; if (first) { first = false; return; } for (const t of m.data) L.push(`${new Date(t.time).toISOString().slice(11, 19)}  ${t.side === 'B' ? 'BUY ' : 'SELL'}  ${t.sz} @ ${t.px}`); };
+        ws.onerror = () => { try { ws.close(); } catch (x) { } rej(new Error('websocket error')); };
+        setTimeout(() => { try { ws.close(); } catch (x) { } res({ ms: performance.now() - t0, out: L.length ? `${L.length} BTC trades in five seconds (snapshot skipped):\n` + L.slice(-24).join('\n') : 'Connected, but no BTC trade printed in those five seconds. Run it again.' }); }, 5000); }) },
+    { t: 'Is an exchange open right now?', used: [['Clock', '/clock'], ['Cities', '/cities'], ['Every page', '/']],
+      p: 'No API needed. Each exchange\'s regular weekday hours are kept in its own time zone, and your browser\'s <code>Intl</code> clock does the rest, daylight saving included. Holidays are not modelled.',
+      code: `const local = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Tokyo', hourCycle: 'h23', weekday: 'short', hour: '2-digit', minute: '2-digit'
+}).formatToParts(new Date());
+// Tokyo: 09:00–11:30 and 12:30–15:30 on weekdays
+const open = weekday && (inRange(m, 540, 690) || inRange(m, 750, 930));`,
+      run: async () => { const t0 = performance.now(), n = NOW(), o = {}; W.EX.forEach(e => { const s = W.state(e, n), p = W.parts(e.tz, n); o[e.city] = `${String(p.h).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}  ${s.open ? 'OPEN, closes in ' : s.lunch ? 'LUNCH, back in ' : 'CLOSED, opens in '}${W.dur(s.until - n)}`; }); return { ms: performance.now() - t0, out: trim(o) }; } },
+    { t: 'Where the sun is', used: [['Home', '/'], ['Earth', '/earth'], ['Cities', '/cities']],
+      p: 'Every globe, map and dial on world is lit by the real sun. Its position comes from the date and time alone: the sun\'s declination and the equation of time give the point on Earth where it is directly overhead.',
+      code: `const doy = dayOfYear(now);
+const decl = -23.44 * Math.cos(2 * Math.PI / 365 * (doy + 10));
+const B = 2 * Math.PI * (doy - 81) / 364;
+const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+const lon = -15 * (utcHours - 12) - eot / 4;   // where it's noon right now`,
+      run: async () => { const t0 = performance.now(), s = W.sun(), d = W.EX.map(e => [e.city, W.daylight(e, s)]).sort((a, b) => b[1] - a[1]); return { ms: performance.now() - t0, out: trim({ subsolarPoint: { lat: +s.lat.toFixed(2), lon: +s.lon.toFixed(2) }, highestSunOf12: d[0][0], inDarkness: d.filter(x => x[1] < -.03).map(x => x[0]) }) }; } },
+    { t: 'The leaderboard', used: [['Traders', '/traders']],
+      p: 'Hyperliquid publishes its whole leaderboard as one large file. world\'s only server function, <code>/api/top</code>, downloads it every few minutes and keeps the top hundred per window, so your browser never has to.',
+      code: `const top = await (await fetch('/api/top')).json();
+// { asOf, traders, top: { day, week, month, allTime } }
+// each: { a: address, n: name, av: account value, pnl, roi, … }`,
+      run: async () => { const t0 = performance.now(), r = await fetch('/api/top'); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); return { ms: performance.now() - t0, out: trim({ asOf: new Date(j.asOf).toISOString(), traders: j.traders, top3ThisMonth: (j.top.month || []).slice(0, 3).map(t => ({ address: t.a, name: t.n || null, pnl: t.pnl, accountValue: t.av })) }) }; } }];
+  $('#rqs').innerHTML = RQ.map((q, i) => `<section class="rq" data-i="${i}"><div class="rqa"><div class="no">Request ${String(i + 1).padStart(2, '0')}</div><h3>${esc(q.t)}</h3><p>${q.p}</p><div class="used">${q.used.map(([t, h]) => `<a href="${h}">${esc(t)}</a>`).join('')}</div></div>
+    <div class="rqb"><pre class="cd">${hi(q.code)}</pre><div class="rqt"><button class="go" type="button" data-run>Run it</button><button type="button" data-copy>Copy</button><small data-k="st">not run yet</small></div><pre class="out" data-k="out">Press run. The request goes from your browser straight to ${q.t === 'The leaderboard' ? "world's server" : 'Hyperliquid'}.</pre></div></section>`).join('');
+  $$('.rq').forEach(el => { const q = RQ[+el.dataset.i], out = el.querySelector('[data-k="out"]'), st = el.querySelector('[data-k="st"]'), b = el.querySelector('[data-run]');
+    b.addEventListener('click', async () => { b.disabled = true; out.className = 'out'; out.textContent = 'Running…'; st.textContent = 'running';
+      try { const v = await q.run(); out.className = 'out ok'; out.textContent = v.out; st.textContent = `answered in ${v.ms < 10 ? v.ms.toFixed(1) : Math.round(v.ms)} ms`; } catch (e) { out.className = 'out err'; out.textContent = 'Failed: ' + (e.message || e); st.textContent = 'failed'; }
+      b.disabled = false; b.textContent = 'Run again'; });
+    el.querySelector('[data-copy]').addEventListener('click', async e => { try { await navigator.clipboard.writeText(q.code); e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy'; }, 1400); } catch (x) { e.target.textContent = 'Select and copy'; } }); });
+})();
+</script>
+</body>
+</html>

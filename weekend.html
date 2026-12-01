@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>world · Weekend gap</title>
+<meta name="description" content="The exchanges shut for the weekend, the prices keep moving. Every stock and index on Hyperliquid from its exchange's Friday closing bell to Monday's opening bell, city by city, live during the weekend.">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=1"><link rel="icon" href="/favicon.ico?v=1" sizes="any"><link rel="apple-touch-icon" href="/fav-180.png?v=1">
+<meta property="og:title" content="world · Weekend gap"><meta property="og:image" content="https://world-markets-iota.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/m.css?v=3">
+<style>
+.wkw { width: min(1100px, calc(100% - 40px)); margin: 0 auto; padding: 112px 0 80px; }
+.wkw .h2 { max-width: 18ch; } .wkw .lede { max-width: 64ch; }
+.wkst { display: flex; align-items: center; gap: 16px; margin-top: 32px; padding: 18px 22px; border-radius: 18px; border: 1px solid var(--line2); background: rgba(11,17,30,.82); }
+.wkst > i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--di); }
+.wkst.wk-live > i { background: var(--warm); box-shadow: 0 0 0 5px rgba(255,176,102,.16); animation: wkp 1.8s ease-in-out infinite; }
+.wkst.wk-done > i { background: var(--up); box-shadow: 0 0 0 5px rgba(69,230,160,.14); } .wkst.wk-bad > i { background: var(--dn); }
+@keyframes wkp { 50% { box-shadow: 0 0 0 10px rgba(255,176,102,0); } }
+.wkst b { font-size: 18px; } .wkst small { display: block; color: var(--mu); font-size: 13.5px; margin-top: 3px; }
+.wkst .wsr { margin-left: auto; text-align: right; font: 500 12px/1.6 var(--mono); color: var(--mu); white-space: nowrap; }
+.wkst button { margin-left: auto; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--tx); color: #070a12; font: 600 13px var(--sans); }
+.wkt { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.wkt > div { padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(11,17,30,.7); min-width: 0; }
+.wkt > div > span { display: block; font: 500 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--di); }
+.wkt b { display: block; font: 500 24px/1.15 var(--mono); letter-spacing: -.03em; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wkt b em { font-style: normal; font-size: 14px; color: var(--mu); margin-left: 6px; letter-spacing: 0; }
+.wkt small { display: block; color: var(--mu); font-size: 12.5px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wsec { margin-top: 66px; }
+.wsec h3 { font: 650 23px/1.2 var(--sans); letter-spacing: -.02em; display: flex; align-items: baseline; gap: 12px; }
+.wsec h3 em { font: 500 12px var(--mono); font-style: normal; color: var(--warm); letter-spacing: .1em; }
+.wsec > p { color: var(--mu); font-size: 14.5px; margin-top: 8px; max-width: 68ch; }
+.wsec > p b { color: var(--tx); font-weight: 500; }
+/* the weekend, as bars in your own time */
+.wg { position: relative; margin-top: 22px; padding: 12px 16px 12px; border: 1px solid var(--line); border-radius: 16px; background: rgba(7,11,21,.85); --lw: 156px; }
+.wgh, .wgr { display: grid; grid-template-columns: var(--lw) minmax(0, 1fr); gap: 14px; align-items: center; }
+.wgh { height: 26px; } .wgx { position: relative; height: 100%; }
+.wgh .wgx span { position: absolute; top: 5px; transform: translateX(-50%); font: 500 10.5px var(--mono); color: var(--di); white-space: nowrap; }
+.wgh .wgx span.m { color: var(--mu); }
+.wgr { height: 31px; }
+.wgl { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wgl small { color: var(--di); font: 500 11px var(--mono); margin-left: 6px; }
+.wgr .wgx { height: 19px; }
+.wgb { position: absolute; top: 0; height: 100%; border-radius: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; font: 500 10.5px var(--mono); color: #cdd8f6;
+  background: linear-gradient(90deg, rgba(127,163,255,.34), rgba(127,163,255,.2)); border: 1px solid rgba(127,163,255,.45); transform-origin: left; animation: wgin .9s cubic-bezier(.2,.8,.2,1) both; }
+.wgb.wk-live { color: #ffe3c4; border-color: rgba(255,176,102,.6); background: linear-gradient(90deg, rgba(255,176,102,.42) 0, rgba(255,176,102,.42) var(--p), rgba(255,176,102,.05) var(--p), rgba(255,176,102,.05) 100%); }
+@keyframes wgin { from { transform: scaleX(0); opacity: 0; } }
+.wgo { position: absolute; top: 12px; bottom: 12px; left: calc(16px + var(--lw) + 14px); right: 16px; pointer-events: none; }
+.wgo i { position: absolute; top: 26px; bottom: 0; border-left: 1px solid rgba(38,49,74,.55); } .wgo i.m { border-left-color: rgba(38,49,74,.95); }
+.wgo .now { position: absolute; top: 18px; bottom: -4px; border-left: 1.5px dashed var(--warm); }
+.wgo .now b { position: absolute; top: -16px; left: 0; transform: translateX(-50%); font: 600 10px var(--mono); letter-spacing: .1em; color: var(--warm); background: #0a0f1c; padding: 0 4px; }
+/* what the weekend priced in */
+.wsort { display: flex; gap: 6px; margin-top: 18px; flex-wrap: wrap; align-items: center; }
+.wsort button { height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line2); color: var(--mu); font: 500 13px var(--sans); transition: color .2s, background .2s; }
+.wsort button:hover { color: var(--tx); } .wsort button.on { color: #070a12; background: var(--tx); border-color: var(--tx); }
+.wsort .lg2 { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 11.5px var(--mono); color: var(--mu); }
+.wsort .lg2 > span { white-space: nowrap; } .wsort .lg2 i { display: inline-block; width: 16px; height: 8px; border-radius: 2px; background: var(--up); margin-right: 6px; vertical-align: 1px; } .wsort .lg2 u { display: inline-block; width: 2px; height: 12px; background: var(--tx); margin-right: 6px; vertical-align: -2px; }
+.wl { margin-top: 12px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: rgba(9,14,26,.6); }
+.wr { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr) 82px 124px; gap: 16px; align-items: center; padding: 9px 16px; border-bottom: 1px solid rgba(27,36,56,.7); animation: wrin .5s ease both; }
+.wr:last-child { border-bottom: 0; } .wr:hover { background: rgba(22,32,58,.35); }
+@keyframes wrin { from { opacity: 0; transform: translateY(6px); } }
+.wr .wn { display: flex; align-items: center; gap: 10px; min-width: 0; } .wr .wn > div { min-width: 0; }
+.wr .ic { width: 30px; height: 30px; font-size: 9px; letter-spacing: -.04em; } .wr .ic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wr .wn b { font-size: 14.5px; } .wr .wn b sup { font: 600 9px var(--mono); letter-spacing: .08em; color: var(--warm); margin-left: 6px; vertical-align: 2px; }
+.wr .wn small { display: block; color: var(--mu); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wr .wb { position: relative; height: 20px; }
+.wr .wb::before { content: ''; position: absolute; left: 50%; top: -6px; bottom: -6px; border-left: 1px solid var(--line2); }
+.wr .wb i { position: absolute; top: 3px; height: 14px; border-radius: 3px; transition: width .7s cubic-bezier(.2,.8,.2,1); }
+.wr .wb i.up { left: 50%; background: linear-gradient(90deg, rgba(69,230,160,.3), var(--up)); }
+.wr .wb i.dn { right: 50%; background: linear-gradient(270deg, rgba(255,107,120,.3), var(--dn)); }
+.wr .wb u { position: absolute; top: -1px; height: 22px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--tx); box-shadow: 0 0 0 2px rgba(4,6,13,.7); transition: left .7s cubic-bezier(.2,.8,.2,1); }
+.wr .wv { font: 500 14px var(--mono); text-align: right; white-space: nowrap; }
+.wr svg { display: block; width: 124px; height: 30px; overflow: visible; }
+.wem { padding: 26px 18px; color: var(--mu); font-size: 14px; text-align: center; }
+/* city cards */
+.wc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+.wcc { padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: rgba(11,17,30,.75); min-width: 0; }
+.wcc header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .wcc header b { font-size: 16px; } .wcc header small { color: var(--di); font: 500 11px var(--mono); white-space: nowrap; }
+.wcc .wxn { color: var(--mu); font-size: 12.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wcc .av { font: 500 30px/1 var(--mono); letter-spacing: -.03em; margin-top: 16px; } .wcc .av small { display: block; font: 400 12px var(--sans); color: var(--mu); margin-top: 6px; letter-spacing: 0; }
+.wcc .ud { display: flex; gap: 3px; height: 6px; margin-top: 14px; border-radius: 3px; overflow: hidden; background: var(--s2); } .wcc .ud i { display: block; } .wcc .ud i.up { background: var(--up); } .wcc .ud i.dn { background: var(--dn); } .wcc .ud i.mu { background: var(--line2); }
+.wcc .bw { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 12.5px; color: var(--mu); } .wcc .bw b { font: 500 12px var(--mono); }
+.wcc .ft { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(27,36,56,.7); font: 500 11px var(--mono); color: var(--di); }
+/* did the weekend call it */
+.wsc { position: relative; margin-top: 22px; border: 1px solid var(--line); border-radius: 16px; background: rgba(7,11,21,.85); overflow: hidden; }
+.wsc svg { display: block; }
+.wsc .ax { font: 500 10.5px var(--mono); fill: var(--di); } .wsc .lb { font: 600 11px var(--sans); fill: var(--tx); }
+.wsc circle { transition: r .2s; } .wsc circle:hover { r: 8; }
+.wscn { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font: 500 12px var(--mono); color: var(--mu); } .wscn b { color: var(--tx); font-weight: 500; }
+.wscn i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
+.wnote { margin-top: 18px; padding: 18px 22px; border-radius: 16px; border: 1px solid var(--line); background: rgba(11,17,30,.6); }
+.wnote li { color: var(--mu); font-size: 14px; line-height: 1.6; margin: 6px 0 6px 18px; } .wnote li b { color: var(--tx); font-weight: 500; }
+@media (max-width: 1000px) { .wkt { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .wkst { flex-wrap: wrap; } .wkst > div { flex: 1; min-width: 0; } .wkst .wsr { display: none; }
+  .wkt { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wkt b { font-size: 21px; }
+  .wg { --lw: 86px; padding: 10px 12px; } .wgo { left: calc(12px + var(--lw) + 14px); right: 12px; top: 10px; bottom: 10px; } .wgl small { display: none; } .wgh .wgx span:not(.m) { display: none; }
+  .wkt > div:last-child { grid-column: 1 / -1; }
+  .wr { grid-template-columns: minmax(0, 1fr) 76px; row-gap: 8px; padding: 10px 14px; } .wr .wb { grid-column: 1 / -1; order: 3; } .wr .sp { display: none; }
+  .wsort .lg2 { margin-left: 0; width: 100%; }
+  .wc { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body data-page="weekend">
+<main class="wkw">
+  <div class="eyebrow"><b>●</b>Weekend gap</div>
+  <h1 class="h2">The exchanges shut for the weekend. <span>The prices keep moving.</span></h1>
+  <p class="lede">From Friday's closing bell to Monday's opening bell, stocks and indices on Hyperliquid keep trading while their home exchanges are dark. This is what the weekend priced in, city by city, read from Hyperliquid's own 30-minute candles in your browser.</p>
+  <div class="wkst" id="wkst"><i></i><div><b id="wkT">Reading the weekend…</b><small id="wkS">One request per market, straight from your browser to Hyperliquid.</small></div><div class="wsr" id="wkR"></div></div>
+  <div class="wkt" id="wkt"></div>
+
+  <section class="wsec rv" id="when">
+    <h3><em>01</em>The weekend, city by city</h3>
+    <p id="whenP">Each bar is one exchange's weekend in your own time, from its Friday closing bell to its Monday opening bell.</p>
+    <div class="wg" id="wkg"></div>
+  </section>
+
+  <section class="wsec rv" id="moves">
+    <h3><em>02</em>What the weekend priced in</h3>
+    <p>The bar is each market's move from its exchange's Friday close to its Monday open, on Hyperliquid. The white tick is where it stood an hour after the opening bell, once the exchange was trading again. Markets still in their weekend move with the live price.</p>
+    <div class="wsort" id="wsort"><button type="button" class="on" data-s="move">Biggest moves</button><button type="button" data-s="vol">Most traded</button><button type="button" data-s="city">By city</button><span class="lg2"><span><i></i>Friday close → Monday open</span><span><u></u>an hour after the open</span></span></div>
+    <div class="wl" id="wl"><div class="wem">Reading Friday's closing prices…</div></div>
+  </section>
+
+  <section class="wsec rv" id="cities">
+    <h3><em>03</em>Every city's weekend</h3>
+    <p>The average weekend move of the markets that follow each exchange, in the order the cities opened again.</p>
+    <div class="wc" id="wc"></div>
+  </section>
+
+  <section class="wsec rv" id="call">
+    <h3><em>04</em>Did the weekend call Monday?</h3>
+    <p>Each dot is one market. Across: its weekend move. Up: where it stood an hour after the open, when the real exchange had its say. Dots in the two shaded corners pointed the right way.</p>
+    <div class="wsc" id="wsc"></div>
+    <div class="wscn" id="wscn"></div>
+  </section>
+
+  <section class="wsec rv" id="how">
+    <h3><em>05</em>How it's measured</h3>
+    <ul class="wnote">
+      <li><b>Friday close</b> is Hyperliquid's price at the end of the last 30-minute candle before the exchange's closing bell. <b>Monday open</b> is the same at the opening bell.</li>
+      <li>Only stocks and indices whose home exchange closes are measured: the twenty most traded that follow New York and up to three for every other city. Crypto never closes; metals, oil, currencies and pre-IPO companies are left out.</li>
+      <li>The weekend is anchored on New York's Friday close. Regular hours only: exchange holidays and early closes are not modelled, so a holiday counts as a normal session.</li>
+      <li>A settled weekend is saved in this browser, so coming back costs no requests. A live weekend reads the price every 15 seconds and the candles every five minutes.</li>
+    </ul>
+  </section>
+</main>
+<script src="/assets/m.js?v=3"></script>
+<script src="/assets/sky.js?v=1"></script>
+<script src="/assets/w.js?v=1"></script>
+<script>
+// world weekend gap: every stock and index from its exchange's Friday closing bell to its Monday opening bell,
+// from Hyperliquid's 30-minute candles. Live while a weekend is in progress; saved in this browser once it's settled.
+(() => {
+  const { $, $$, esc, px, pct, cls, logo } = M, NOW = () => Date.now(), HALF = 30 * 60e3, H1 = 3600e3, NY = W.BYK.NYSE;
+  const two = v => String(v).padStart(2, '0'), WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const day = (t, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(t));
+  const hm = (t, tz) => W.hhmm(W.parts(tz, t));
+  const hrs = ms => { const m = Math.max(0, Math.round(ms / 60000)); return `${Math.floor(m / 60)}h ${two(m % 60)}m`; };
+  const andList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+  // ---- which weekend: anchored on New York's latest Friday closing bell, then each exchange's own Friday close and Monday open
+  function lastFri(e, t) { let f = null; for (const s of W.sessions(e, t, 9, 0)) if (s.last && s.b <= t && W.parts(e.tz, s.b).wd === 5) f = s.b; return f; }
+  function weekend(now) {
+    const fNY = lastFri(NY, now), d = W.parts(NY.tz, fNY), X = {};
+    W.EX.forEach(e => {
+      const ss = W.sessions(e, fNY, 3, 5);
+      const fc = (ss.find(s => { const p = W.parts(e.tz, s.b); return s.last && p.wd === 5 && p.y === d.y && p.mo === d.mo && p.d === d.d; }) || {}).b;
+      const nx = fc && ss.find(s => s.a > fc); if (!nx) return;
+      X[e.k] = { e, fc, mo: nx.a, live: now < nx.a, first: now >= nx.a + H1 + 90e3 };
+    });
+    return { fNY, X };
+  }
+
+  // ---- candles, one request per market, spaced out and saved
+  const CK = 'world:wk:';
+  const cget = k => { try { return JSON.parse(localStorage.getItem(CK + k)); } catch (e) { return null; } };
+  const cset = (k, v) => { try { localStorage.setItem(CK + k, JSON.stringify(v)); } catch (e) { } };
+  const prune = f => { try { Object.keys(localStorage).filter(k => k.startsWith(CK) && !(+k.split('@').pop() >= f - 9 * 864e5)).forEach(k => localStorage.removeItem(k)); } catch (e) { } };
+  let Q = Promise.resolve(); const slot = ms => (Q = Q.then(() => new Promise(r => setTimeout(r, ms))));
+  const upTo = (cs, T) => { let v = null; for (const c of cs) { if (c.t + HALF <= T) v = c; else break; } return v; };
+  const p6 = v => +(+v).toPrecision(6);
+  async function measure(r, x) {
+    const k = r.coin + '@' + x.fc, now = NOW(), c = cget(k);
+    if (c && (c.done || now - c.at < 5 * 60e3 && (x.live ? c.P == null : c.P != null))) return c;
+    if (c && !x.live && c.P != null && !x.first) return c;
+    await slot(330);
+    const raw = await M.info({ type: 'candleSnapshot', req: { coin: r.coin, interval: '30m', startTime: x.fc - HALF, endTime: Math.min(NOW(), x.mo + H1 + HALF) } });
+    const cs = (raw || []).map(q => ({ t: +q.t, c: +q.c })).filter(q => q.c > 0).sort((a, b) => a.t - b.t);
+    const f = upTo(cs, x.fc); if (!f) return null;
+    const live = NOW() < x.mo, p = live ? null : upTo(cs, x.mo), o = !live && x.first ? upTo(cs, x.mo + H1) : null;
+    // the path through the weekend as [half-hour slot, price]: slot 0 is the Friday bell, slot n the Monday bell
+    const path = [[0, p6(f.c)], ...cs.filter(q => q.t >= x.fc && q.t < (live ? Infinity : x.mo)).map(q => [Math.round((q.t - x.fc) / HALF) + 1, p6(q.c)])];
+    const v = { F: p6(f.c), P: p && p.t >= x.fc ? p6(p.c) : null, O1: o && o.t >= x.mo ? p6(o.c) : null, last: cs.length ? p6(cs[cs.length - 1].c) : null, path, at: NOW() };
+    v.done = !live && v.P != null && v.O1 != null; cset(k, v); return v;
+  }
+
+  // ---- state
+  let WK = null, ROWS = [], MID = {}, SORT = 'move', FAIL = 0, TOTAL = 0, BUSY = false;
+  const end = o => o.x.live ? (MID[o.r.coin] || o.v.last) : o.v.P;
+  const mv = o => { const e = end(o); return e && o.v.F ? e / o.v.F - 1 : null; };
+  const fh = o => o.v.O1 != null && !o.x.live ? o.v.O1 / o.v.F - 1 : null;
+  const ok = () => ROWS.filter(o => o.v && mv(o) != null);
+
+  async function pick() {
+    const A = await M.markets(), seen = new Set(), by = {};
+    for (const r of A) { const h = W.home(r); if (h.kind !== 'exchange' || seen.has(r.sym) || !(r.vol > 0)) continue; seen.add(r.sym); (by[h.ex.k] = by[h.ex.k] || []).push(r); }
+    TOTAL = seen.size; const L = []; Object.entries(by).forEach(([k, a]) => L.push(...a.slice(0, k === 'NYSE' ? 20 : 3)));
+    return L.sort((a, b) => b.vol - a.vol);
+  }
+
+  async function load() {
+    const nw = weekend(NOW()); if (!WK || WK.fNY !== nw.fNY) $('#wl').innerHTML = '<div class="wem">Reading Friday\'s closing prices…</div>';
+    WK = nw; prune(WK.fNY); FAIL = 0; FIN = false; ROWS = []; paint();
+    let L; try { L = await pick(); } catch (e) { return fail(); }
+    ROWS = L.map(r => ({ r, x: WK.X[W.home(r).ex.k], v: null })).filter(o => o.x);
+    if (ROWS.some(o => o.x.live)) await mids();
+    for (const o of ROWS) { try { o.v = await measure(o.r, o.x); if (!o.v) o.gone = true; } catch (e) { FAIL++; o.gone = true; } paint(); }
+    paint(true);
+  }
+  function fail() {
+    const s = $('#wkst'); s.className = 'wkst wk-bad'; $('#wkT').textContent = "Hyperliquid didn't answer"; $('#wkS').textContent = 'The weekend can\'t be read right now. Nothing on this page is made up, so it stays empty until the data comes back.'; $('#wkR').innerHTML = '';
+    if (!$('#wkRe')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'wkRe'; b.textContent = 'Retry'; s.append(b);
+      b.onclick = () => { b.remove(); s.className = 'wkst'; $('#wkT').textContent = 'Reading the weekend…'; $('#wkS').textContent = 'One request per market, straight from your browser to Hyperliquid.'; load(); }; }
+    $('#wl').innerHTML = '<div class="wem">No data yet. Press retry above.</div>';
+  }
+  async function mids() { try { const m = await M.mids(); for (const k in m) { const v = +m[k]; if (v > 0) MID[k] = v; } } catch (e) { } }
+
+  // ---- paint
+  let raf = 0, FIN = false; function paint(final) { if (final) FIN = true; if (raf) return; raf = requestAnimationFrame(() => { raf = 0; status(FIN); tiles(); gantt(); list(); cards(); scatter(); }); }
+  function status(final) {
+    if (!WK) return; const ny = WK.X.NYSE, live = Object.values(WK.X).some(x => x.live) && ny && ny.live, n = ok().length, cities = new Set(ok().map(o => o.x.e.k)).size, s = $('#wkst');
+    if (s.classList.contains('wk-bad')) return;
+    s.className = 'wkst ' + (live ? 'wk-live' : 'wk-done');
+    const label = `${day(ny.fc, NY.tz)}${live ? '' : ' – ' + day(ny.mo, NY.tz)}`;
+    $('#wkT').textContent = live ? `Weekend of ${label}, live` : `Weekend of ${label}`;
+    $('#wkS').textContent = live ? `New York has been shut for ${hrs(NOW() - ny.fc)} and opens in ${W.dur(ny.mo - NOW())}. Bars move with the live price.`
+      : ROWS.some(o => !o.x.first) ? 'Every home exchange has opened again. The first-hour ticks fill in an hour after each opening bell.' : 'Settled. Every home exchange has opened again, so these numbers are final.';
+    $('#wkR').innerHTML = `${n} of ${TOTAL || '—'} markets · ${cities} cities<br>${final ? (FAIL ? FAIL + ' could not be read' : '30-minute candles') : 'reading ' + Math.min(ROWS.length, ROWS.filter(o => o.v || o.gone).length + 1) + ' of ' + ROWS.length + '…'}`;
+  }
+  function tiles() {
+    const R = ok(), m = R.map(mv), up = m.filter(v => v > 0).length, dn = m.filter(v => v < 0).length;
+    const big = R.slice().sort((a, b) => Math.abs(mv(b)) - Math.abs(mv(a)))[0], ab = m.map(Math.abs).sort((a, b) => a - b), med = ab.length ? ab[ab.length >> 1] : null;
+    const C = R.filter(o => fh(o) != null && Math.abs(mv(o)) >= 5e-4), hit = C.filter(o => mv(o) * fh(o) > 0).length, liveN = R.filter(o => o.x.live).length;
+    const T = [
+      ['Measured', R.length ? `${R.length}<em>of ${TOTAL}</em>` : '—', 'stocks and indices'],
+      ['Up · down', R.length ? `<span class="up">${up}</span> · <span class="dn">${dn}</span>` : '—', 'over the weekend'],
+      ['Biggest move', big ? `<span class="${cls(mv(big))}">${pct(mv(big))}</span>` : '—', big ? `${esc(big.r.sym)}, ${esc(big.x.e.city)}` : 'waiting for candles'],
+      ['Typical move', med != null ? (med * 100).toFixed(2) + '%' : '—', 'the median move'],
+      liveN ? ['Still shut', String(liveN), `markets in their weekend now`] : ['Called Monday', C.length ? `${hit}<em>of ${C.length}</em>` : '—', C.length ? 'pointed the right way' : 'an hour after the open']];
+    $('#wkt').innerHTML = T.map(([a, b, c]) => `<div><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+  }
+  function gantt() {
+    if (!WK) return; const now = NOW(), X = Object.values(WK.X).sort((a, b) => a.mo - b.mo || a.fc - b.fc); if (!X.length) return;
+    const t0 = Math.min(...X.map(x => x.fc)) - 5 * H1, t1 = Math.max(...X.map(x => x.mo)) + 5 * H1, sp = t1 - t0, P = t => ((t - t0) / sp * 100).toFixed(3) + '%';
+    const cnt = {}, g = $('#wkg'); ok().forEach(o => { cnt[o.x.e.k] = (cnt[o.x.e.k] || 0) + 1; });
+    if (g.dataset.f !== String(WK.fNY)) { // drawn once per weekend; after that only the live parts move
+      let tk = '', gl = ''; const d0 = new Date(t0);
+      for (let k = 0; k < 7; k++) for (const h of [0, 12]) { const t = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + k, h).getTime(); if (t <= t0 || t >= t1) continue; const dt = new Date(t);
+        tk += `<span class="${h ? '' : 'm'}" data-t="${t}" style="left:${P(t)}">${h ? '12:00' : WD[dt.getDay()] + ' ' + dt.getDate()}</span>`; gl += `<i class="${h ? '' : 'm'}" style="left:${P(t)}"></i>`; }
+      const rows = X.map((x, i) => { const tip = `${x.e.name}: closed ${day(x.fc, x.e.tz)} ${hm(x.fc, x.e.tz)}, opened ${day(x.mo, x.e.tz)} ${hm(x.mo, x.e.tz)}, ${x.e.city} time`;
+        return `<div class="wgr" data-k="${x.e.k}"><div class="wgl">${esc(x.e.city)}<small></small></div><div class="wgx"><div class="wgb" style="left:${P(x.fc)};width:${((x.mo - x.fc) / sp * 100).toFixed(3)}%;animation-delay:${i * 60}ms" title="${esc(tip)}">${hrs(x.mo - x.fc)}</div></div></div>`; }).join('');
+      g.innerHTML = `<div class="wgh"><div class="wgl" style="font:500 10.5px var(--mono);color:var(--di);letter-spacing:.1em">YOUR TIME</div><div class="wgx">${tk}</div></div>${rows}<div class="wgo">${gl}<div class="now" hidden><b>NOW</b></div></div>`; g.dataset.f = String(WK.fNY);
+    }
+    X.forEach(x => { const r = g.querySelector(`.wgr[data-k="${x.e.k}"]`); if (!r) return; const lv = now >= x.fc && now < x.mo, b = r.querySelector('.wgb');
+      b.classList.toggle('wk-live', lv); b.style.setProperty('--p', lv ? ((now - x.fc) / (x.mo - x.fc) * 100).toFixed(1) + '%' : '0%'); r.querySelector('small').textContent = cnt[x.e.k] ? String(cnt[x.e.k]) : ''; });
+    const nl = g.querySelector('.now'); nl.hidden = !(now > t0 && now < t1); nl.style.left = P(now);
+    g.querySelectorAll('.wgh span[data-t]').forEach(s2 => { s2.style.visibility = !nl.hidden && Math.abs(+s2.dataset.t - now) < sp * (innerWidth < 760 ? .09 : .045) ? 'hidden' : ''; });
+    const fc = X.slice().sort((a, b) => a.fc - b.fc), firstC = fc.filter(x => x.fc === fc[0].fc).map(x => x.e.city), lastO = X.filter(x => x.mo === X[X.length - 1].mo).map(x => x.e.city), firstO = X.filter(x => x.mo === X[0].mo).map(x => x.e.city);
+    const same = firstC.join() === firstO.join();
+    $('#whenP').innerHTML = `Each bar is one exchange's weekend in your own time, from its Friday closing bell to its Monday opening bell. ${esc(andList(firstC))} ${firstC.length > 1 ? 'go' : 'goes'} dark first${same ? ' and ' + (firstC.length > 1 ? 'wake' : 'wakes') + ' first' : ''}; ${esc(andList(lastO))} ${lastO.length > 1 ? 'are' : 'is'} the last to open. From the first closing bell to the last opening bell, the planet's weekend lasts <b>${hrs(X[X.length - 1].mo - fc[0].fc)}</b>.`;
+  }
+  function spk(o) {
+    const v = o.v, a = v.path.map(q => q.slice()); if (o.x.live && MID[o.r.coin] && a.length > 1) a[a.length - 1][1] = MID[o.r.coin]; if (a.length < 2) return '';
+    const n = (o.x.mo - o.x.fc) / HALF, w = 124, h = 30, ps = a.map(q => q[1]), mn = Math.min(...ps, v.F), mx = Math.max(...ps, v.F), k = (mx - mn) || 1;
+    const Y = q => (h - 3 - (q - mn) / k * (h - 6)).toFixed(1), Xp = i => (Math.min(i, n) / n * w).toFixed(1), lst = a[a.length - 1];
+    const c = lst[1] >= v.F ? 'var(--up)' : 'var(--dn)', pts = a.map(q => `${Xp(q[0])},${Y(q[1])}`).join(' ');
+    return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><line x1="0" x2="${w}" y1="${Y(v.F)}" y2="${Y(v.F)}" stroke="rgba(143,154,176,.35)" stroke-dasharray="2 3"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>${o.x.live ? `<circle cx="${Xp(lst[0])}" cy="${Y(lst[1])}" r="2.6" fill="${c}"/>` : ''}</svg>`;
+  }
+  function list() {
+    const R = ok(); const el = $('#wl');
+    if (!R.length) { if (!el.querySelector('.wr') && WK) el.innerHTML = `<div class="wem">${ROWS.length && ROWS.every(o => o.v || o.gone) ? 'No market had a candle at Friday\'s close.' : 'Reading Friday\'s closing prices…'}</div>`; return; }
+    const S = R.slice(); if (SORT === 'move') S.sort((a, b) => mv(b) - mv(a)); else if (SORT === 'vol') S.sort((a, b) => b.r.vol - a.r.vol); else S.sort((a, b) => a.x.mo - b.x.mo || mv(b) - mv(a));
+    const mx = Math.max(.005, ...R.map(o => Math.max(Math.abs(mv(o)), Math.abs(fh(o) || 0)))) * 1.04;
+    const have = new Map($$('.wr', el).map(n => [n.dataset.c, n])), out = [];
+    for (const o of S) { const m = mv(o), f = fh(o), w = (Math.abs(m) / mx * 50).toFixed(2) + '%', key = o.r.coin;
+      let n = have.get(key);
+      if (!n) { n = document.createElement('div'); n.className = 'wr'; n.dataset.c = key;
+        n.innerHTML = `<div class="wn">${logo(o.r.coin, o.r.sym)}<div><b>${esc(o.r.sym)}<sup hidden>LIVE</sup></b><small></small></div></div><div class="wb"><i></i><u hidden></u></div><div class="wv"></div><div class="sp"></div>`; }
+      n.querySelector('sup').hidden = !o.x.live;
+      n.title = `${o.r.name}: Friday close ${px(o.v.F)}, ${o.x.live ? 'now' : 'Monday open'} ${px(end(o))}${f != null ? ', an hour after the open ' + px(o.v.O1) : ''}`;
+      n.querySelector('small').textContent = `${o.r.name !== o.r.sym ? o.r.name + ' · ' : ''}${o.x.e.city} · ${px(o.v.F)} → ${px(end(o))}`;
+      const i = n.querySelector('.wb i'); i.className = m >= 0 ? 'up' : 'dn'; i.style.width = w;
+      const u = n.querySelector('.wb u'); if (f != null) { u.hidden = false; u.style.left = (50 + f / mx * 50).toFixed(2) + '%'; } else u.hidden = true;
+      const v = n.querySelector('.wv'); v.className = 'wv ' + cls(m); v.textContent = pct(m);
+      n.querySelector('.sp').innerHTML = spk(o); out.push(n); }
+    const cur = $$('.wr', el); if (cur.length !== out.length || cur.some((n, i) => n !== out[i])) { el.innerHTML = ''; out.forEach(n => el.append(n)); }
+  }
+  function cards() {
+    const R = ok(), by = {}; R.forEach(o => { (by[o.x.e.k] = by[o.x.e.k] || []).push(o); });
+    const C = Object.values(by).sort((a, b) => a[0].x.mo - b[0].x.mo);
+    if (!C.length) { $('#wc').innerHTML = ''; return; }
+    $('#wc').innerHTML = C.map(a => { const x = a[0].x, m = a.map(mv), av = m.reduce((s, v) => s + v, 0) / m.length, up = m.filter(v => v > 0).length, dn = m.filter(v => v < 0).length, fl = m.length - up - dn;
+      const s = a.slice().sort((p, q) => mv(q) - mv(p)), best = s[0], worst = s[s.length - 1], CC = a.filter(o => fh(o) != null && Math.abs(mv(o)) >= 5e-4), hit = CC.filter(o => mv(o) * fh(o) > 0).length;
+      return `<div class="wcc"><header><b>${esc(x.e.city)}</b><small>${a.length} ${a.length > 1 ? 'markets' : 'market'}</small></header><div class="wxn">${esc(x.e.name)}</div>
+        <div class="av ${cls(av)}">${pct(av)}<small>average weekend move${x.live ? ', live' : ''}</small></div>
+        <div class="ud">${up ? `<i class="up" style="flex:${up}"></i>` : ''}${fl ? `<i class="mu" style="flex:${fl}"></i>` : ''}${dn ? `<i class="dn" style="flex:${dn}"></i>` : ''}</div>
+        <div class="bw"><span>${up} up · ${dn} down</span>${a.length > 1 ? `<span><b class="${cls(mv(best))}">${esc(best.r.sym)} ${pct(mv(best))}</b> · <b class="${cls(mv(worst))}">${esc(worst.r.sym)} ${pct(mv(worst))}</b></span>` : ''}</div>
+        <div class="ft">Shut ${hrs(x.mo - x.fc)} · ${x.live ? 'opens ' + day(x.mo, x.e.tz) + ' ' + hm(x.mo, x.e.tz) : 'opened ' + day(x.mo, x.e.tz) + ' ' + hm(x.mo, x.e.tz)} there${CC.length ? ` · called ${hit} of ${CC.length}` : ''}</div></div>`; }).join('');
+  }
+  function nice(mx) { const c = [.001, .0025, .005, .01, .02, .025, .05, .1, .2]; return c.find(s => mx / s <= 4) || .5; }
+  function scatter() {
+    const box = $('#wsc'), pts = ok().filter(o => fh(o) != null).map(o => ({ o, w: mv(o), h: fh(o) }));
+    if (pts.length < 3) { const lv = ok().some(o => o.x.live); box.innerHTML = `<div class="wem">${lv ? 'Ask again on Monday. This fills in an hour after each exchange opens, once there is something to compare.' : ok().length ? 'Waiting for the first hour of trading after the open.' : 'Reading the weekend…'}</div>`; $('#wscn').innerHTML = ''; return; }
+    const Wd = box.clientWidth || 600, Ht = Math.round(Math.min(460, Math.max(300, Wd * .58))), m = { l: 58, r: 20, t: 16, b: 46 };
+    const mx = Math.max(.004, ...pts.map(p => Math.max(Math.abs(p.w), Math.abs(p.h)))) * 1.12, st = nice(mx);
+    const X = v => m.l + (v + mx) / (2 * mx) * (Wd - m.l - m.r), Y = v => m.t + (mx - v) / (2 * mx) * (Ht - m.t - m.b), x0 = X(0), y0 = Y(0);
+    let g = `<rect x="${x0}" y="${m.t}" width="${Wd - m.r - x0}" height="${y0 - m.t}" fill="rgba(69,230,160,.06)"/><rect x="${m.l}" y="${y0}" width="${x0 - m.l}" height="${Ht - m.b - y0}" fill="rgba(69,230,160,.06)"/>`;
+    for (let v = -Math.floor(mx / st) * st; v <= mx + 1e-12; v += st) { const vx = X(v), vy = Y(v), lab = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v * 100).toFixed(st < .01 ? 2 : st < .1 ? 1 : 0) + '%';
+      g += `<line x1="${vx}" x2="${vx}" y1="${m.t}" y2="${Ht - m.b}" stroke="rgba(38,49,74,${Math.abs(v) < 1e-12 ? .95 : .45})"/><line x1="${m.l}" x2="${Wd - m.r}" y1="${vy}" y2="${vy}" stroke="rgba(38,49,74,${Math.abs(v) < 1e-12 ? .95 : .45})"/>`;
+      g += `<text class="ax" x="${vx}" y="${Ht - m.b + 16}" text-anchor="middle">${lab}</text><text class="ax" x="${m.l - 8}" y="${vy + 3.5}" text-anchor="end">${lab}</text>`; }
+    g += `<line x1="${X(-mx)}" y1="${Y(-mx)}" x2="${X(mx)}" y2="${Y(mx)}" stroke="rgba(233,238,246,.18)" stroke-dasharray="4 5"/>`;
+    g += `<text class="ax" x="${(m.l + Wd - m.r) / 2}" y="${Ht - 8}" text-anchor="middle">WEEKEND MOVE →</text><text class="ax" transform="translate(14 ${(m.t + Ht - m.b) / 2}) rotate(-90)" text-anchor="middle">AN HOUR AFTER THE OPEN →</text>`;
+    const top = new Set(pts.slice().sort((a, b) => Math.abs(b.w) - Math.abs(a.w)).slice(0, Wd < 500 ? 4 : 8).map(p => p.o)), PL = [];
+    pts.forEach(p => { const flat = Math.abs(p.w) < 5e-4, hit = p.w * p.h > 0, c = flat ? '#8f9ab0' : hit ? '#45e6a0' : '#ff6b78';
+      g += `<circle cx="${X(p.w).toFixed(1)}" cy="${Y(p.h).toFixed(1)}" r="5" fill="${c}" fill-opacity=".85" stroke="#04060d" stroke-width="1.5"><title>${esc(p.o.r.sym)} (${esc(p.o.x.e.city)}): weekend ${pct(p.w)}, an hour after the open ${pct(p.h)}</title></circle>`;
+    });
+    // label the biggest movers first, skipping any label that would land on another
+    pts.filter(p => top.has(p.o)).sort((a, b) => Math.abs(b.w) - Math.abs(a.w)).forEach(p => {
+      const lw = p.o.r.sym.length * 7 + 4, cx = X(p.w), cy = Y(p.h), tries = [[cx + 8, cy - 7, 'start'], [cx - 8, cy - 7, 'end'], [cx + 8, cy + 15, 'start'], [cx - 8, cy + 15, 'end']];
+      for (const [tx, ty, an] of tries) { const bx = an === 'start' ? tx : tx - lw, bb = [bx, ty - 11, bx + lw, ty + 2];
+        if (bb[0] < m.l || bb[2] > Wd - m.r || bb[1] < m.t || bb[3] > Ht - m.b || PL.some(q => bb[0] < q[2] && bb[2] > q[0] && bb[1] < q[3] && bb[3] > q[1])) continue;
+        PL.push(bb); g += `<text class="lb" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${an}">${esc(p.o.r.sym)}</text>`; break; } });
+    box.innerHTML = `<svg width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="Weekend move against the move an hour after the open">${g}</svg>`;
+    const C = pts.filter(p => Math.abs(p.w) >= 5e-4), hit = C.filter(p => p.w * p.h > 0).length, flat = pts.length - C.length;
+    $('#wscn').innerHTML = `<span><i style="background:#45e6a0"></i><b>${hit}</b> pointed the right way</span><span><i style="background:#ff6b78"></i><b>${C.length - hit}</b> pointed the wrong way</span>${flat ? `<span><i style="background:#8f9ab0"></i><b>${flat}</b> barely moved</span>` : ''}<span>Dashed line: the open landed exactly where the weekend left it</span>`;
+  }
+
+  $('#wsort').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (!b) return; SORT = b.dataset.s; $$('#wsort button').forEach(x => x.classList.toggle('on', x === b)); list(); });
+  let rw = 0; addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(scatter, 160); });
+  // live upkeep: the price every 15 seconds while a weekend is live, the candles every five minutes, and a fresh look when a bell rings
+  setInterval(async () => { if (document.hidden || !WK || BUSY) return; const was = JSON.stringify(Object.values(WK.X).map(x => [x.live, x.first]));
+    const nw = weekend(NOW()), changed = nw.fNY !== WK.fNY || JSON.stringify(Object.values(nw.X).map(x => [x.live, x.first])) !== was;
+    if (changed) { BUSY = true; try { if (nw.fNY !== WK.fNY) await load(); else { WK = nw; for (const o of ROWS) { o.x = WK.X[o.x.e.k]; if (o.v) { try { o.v = await measure(o.r, o.x) || o.v; } catch (e) { } } } paint(true); } } finally { BUSY = false; } return; }
+    if (ROWS.some(o => o.x.live)) { await mids(); paint(true); } }, 15000);
+  setInterval(async () => { if (document.hidden || BUSY || !ROWS.some(o => o.x.live)) return; BUSY = true; try { for (const o of ROWS) if (o.x.live && o.v) { try { o.v = await measure(o.r, o.x) || o.v; } catch (e) { } } paint(true); } finally { BUSY = false; } }, 5 * 60e3);
+  load();
+})();
+</script>
+</body>
+</html>
