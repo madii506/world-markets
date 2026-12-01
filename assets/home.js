@@ -1,51 +1,218 @@
-// world home: the live Earth, the follow-the-sun timeline, since the bell, the cities, the world's tape, the count.
+// world · Earth: one long descent through the live planet, from orbit down to a single trade, and back up again.
+// Orbit → three regions → twelve bells → the clock wall → departures → home towns → while they sleep → street level →
+// one order book → your trade → back to orbit. Every figure is read from a clock, the sun, or Hyperliquid.
 (() => {
-  const { $, $$, esc } = M, RM = M.RM, NOW = () => Date.now();
+  const { $, $$, esc } = M, RM = M.RM, NOW = () => Date.now(), two2 = v => String(v).padStart(2, '0');
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), lerp = (a, b, u) => a + (b - a) * u;
+  const mob = () => innerWidth <= 860;
   const ORDER = ['NYSE', 'TSX', 'B3', 'LSE', 'XETRA', 'JSE', 'NSE', 'SSE', 'HKEX', 'KRX', 'TSE', 'ASX'];
-  const EXO = ORDER.map(k => W.BYK[k]);
+  const EXO = ORDER.map(k => W.BYK[k]), EW = [...W.EX].sort((a, b) => b.lon - a.lon);
   const ST = {}; const restate = () => { const n = NOW(); W.EX.forEach(e => { ST[e.k] = W.state(e, n); }); }; restate(); setInterval(restate, 10000);
   const tag = s => s.open ? 'OPEN' : s.lunch ? 'LUNCH' : 'CLOSED', pcls = s => s.open ? 'o' : s.lunch ? 'l' : '';
   const stLine = s => s.open ? `closes in ${W.dur(s.until - NOW())}` : s.lunch ? `reopens in ${W.dur(s.until - NOW())}` : `opens in ${W.dur(s.until - NOW())}`;
-  // ---------------- hero: the Earth
-  const sun0 = W.sun();
-  const heroFit = g => { const m = g.w < 760, R = m ? g.w * .74 : Math.min(g.w * .37, g.h * .62), top = m ? Math.max(g.h * .44, 340) : Math.max(g.h * .47, 400); return { cx: g.w / 2, cy: top + R, R }; };
-  const tourFit = g => { const m = g.w < 860, R = m ? g.w * .56 : Math.min(g.w * .3, g.h * .41); return m ? { cx: g.w / 2, cy: g.h * .30, R } : { cx: g.w * .64, cy: g.h * .52, R }; };
-  const E = Earth($('#earth'), $('#earthFx'), { lat: 28, lon: sun0.lon + 105, spin: 1.1, fit: heroFit });
-  if (!E) $('#top').classList.add('nogl');
   // ---------------- data
   let ROWS = [], BY = {}, MID = {}, OK = false;
   async function load() {
-    try { ROWS = await M.markets(); BY = Object.fromEntries(ROWS.map(r => [r.coin, r])); ROWS.forEach(r => { MID[r.coin] = r.px; }); OK = true; } catch (e) { OK = false; }
+    try { ROWS = await M.markets(); BY = Object.fromEntries(ROWS.map(r => [r.coin, r])); ROWS.forEach(r => { if (!MID[r.coin]) MID[r.coin] = r.px; }); OK = true; } catch (e) { OK = false; }
     return OK;
   }
   async function mids() { if (document.hidden) return; try { const m = await M.mids(); for (const k in m) { const v = +m[k]; if (v > 0) MID[k] = v; } bellTick(); } catch (e) { } }
-  // ---------------- 01 follow the sun
-  const SPAN = 24 * 3600e3;
-  function sunGrad(e, a) {
-    const st = []; for (let i = 0; i <= 48; i++) { const t = a + SPAN * i / 48, d = W.daylight(e, W.sun(t)), c = d > .08 ? '#22345c' : d > -.06 ? '#3a2c35' : '#0a1020'; st.push(`${c} ${(i / 48 * 100).toFixed(2)}%`); }
-    return `linear-gradient(90deg, ${st.join(', ')})`;
+
+  // ================= 35,786 km → 408 km: the descent (one pinned scene, one globe) =================
+  const sun0 = W.sun();
+  const orbFit = g => mob() ? { cx: g.w / 2, cy: g.h * .5, R: Math.min(g.w * .31, g.h * .2) } : { cx: g.w / 2, cy: g.h * .64, R: Math.min(g.w, g.h) * .2 };
+  const regFit = g => mob() ? { cx: g.w / 2, cy: g.h * .29, R: Math.min(g.w * .5, g.h * .25) } : { cx: g.w * .64, cy: g.h * .53, R: Math.min(g.w * .31, g.h * .43) };
+  const tourFit = g => mob() ? { cx: g.w / 2, cy: g.h * .3, R: Math.min(g.w * .56, g.h * .27) } : { cx: g.w * .64, cy: g.h * .52, R: Math.min(g.w * .3, g.h * .41) };
+  const E = Earth($('#earth'), $('#earthFx'), { lat: 18, lon: sun0.lon + 120, spin: 1.1, fit: orbFit });
+  if (!E) $('#top').classList.add('nogl');
+  const REG = [
+    { name: 'The Americas', ex: ['NYSE', 'TSX', 'B3'], lat: 12, lon: -68 },
+    { name: 'Europe and Africa', ex: ['LSE', 'XETRA', 'JSE'], lat: 22, lon: 14 },
+    { name: 'Asia and Pacific', ex: ['NSE', 'SSE', 'HKEX', 'KRX', 'TSE', 'ASX'], lat: 16, lon: 116 }];
+  const TOUR = ['ASX', 'TSE', 'KRX', 'SSE', 'HKEX', 'NSE', 'JSE', 'XETRA', 'LSE', 'B3', 'TSX', 'NYSE'].map(k => W.BYK[k]);
+  const clampLat = v => Math.max(-18, Math.min(48, v));
+  // the orbit instruments
+  function orbit() {
+    const n = NOW(), sv = W.sun(n), o = W.EX.filter(e => ST[e.k].open), l = W.EX.filter(e => ST[e.k].lunch), dark = W.EX.filter(e => W.daylight(e, sv) < -.03);
+    const dl = e => Math.abs(((e.lon - sv.lon + 540) % 360) - 180), near = [...W.EX].sort((a, b) => dl(a) - dl(b))[0], deg = (v, p, q) => Math.abs(v).toFixed(1) + '°' + (v >= 0 ? p : q);
+    const shut = ROWS.filter(r => { const h = W.home(r); return h.kind === 'exchange' && !ST[h.ex.k].open; }).length;
+    $('#ort').innerHTML = `<div class="ot"><span>Sun overhead</span><b class="mono">${deg(sv.lat, 'N', 'S')} ${deg(sv.lon, 'E', 'W')}</b><small>Local noon is nearest ${esc(near.city)}</small></div>
+      <div class="ot"><span>Exchange doors</span><b class="mono">${o.length}<em>open</em>${l.length ? `${l.length}<em>lunch</em>` : ''}${12 - o.length - l.length}<em>shut</em></b><i class="odt">${EW.map(e => `<i class="${pcls(ST[e.k])}" title="${esc(e.city)}"></i>`).join('')}</i></div>
+      <div class="ot"><span>In darkness</span><b class="mono">${dark.length}<em>of 12 cities</em></b><small>${dark.length ? esc(dark.slice(0, 3).map(e => e.city).join(', ')) + (dark.length > 3 ? ` and ${dark.length - 3} more` : '') : 'Every exchange city has daylight'}</small></div>
+      <div class="ot"><span>Markets awake</span><b class="mono">${ROWS.length || '—'}</b><small>${ROWS.length ? `${shut} trading while their home exchange sleeps` : 'Reading Hyperliquid…'}</small></div>`;
   }
-  function timeline() {
-    const n = NOW(), a = n - SPAN / 2, ax = $('#tla'); if (!ax) return;
-    const stp = (ax.offsetWidth || 900) < 560 ? 6 : 3, hrs = []; const d0 = new Date(a); d0.setMinutes(0, 0, 0); for (let t = d0.getTime() + 3600e3; t < a + SPAN; t += 3600e3) { const h = new Date(t).getHours(), f = (t - a) / SPAN; if (h % stp === 0 && Math.abs(f - .5) > (stp === 6 ? .16 : .07) && f > .04 && f < .96) hrs.push([t, h]); }
-    ax.innerHTML = hrs.map(([t, h]) => `<span style="left:${((t - a) / SPAN * 100).toFixed(2)}%">${String(h).padStart(2, '0')}:00</span>`).join('');
-    const offs = e => { const p = W.parts(e.tz, n); return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi) - Math.floor(n / 60000) * 60000; };
-    const rows = [...EXO].sort((x, y) => offs(y) - offs(x));
-    $('#tlr').innerHTML = rows.map((e, i) => { const s = ST[e.k];
-      const bars = W.sessions(e, n, 1, 1).filter(x => x.b > a && x.a < a + SPAN).map(x => { const l = Math.max(0, (x.a - a) / SPAN), r = Math.min(1, (x.b - a) / SPAN);
-        return `<i class="ss${x.b < n ? ' past' : ''}" style="left:${(l * 100).toFixed(2)}%;width:${((r - l) * 100).toFixed(2)}%;transition-delay:${(.15 + i * .05).toFixed(2)}s"></i>`; }).join('');
-      return `<div class="tr" style="transition-delay:${(i * .05).toFixed(2)}s"><div class="tn"><div class="nm"><b>${esc(e.city)}</b><small>${W.hhmm(s.local)} · ${esc(e.k === 'NYSE' ? 'NYSE · Nasdaq' : e.k)}</small></div><span class="pill ${pcls(s)}">${tag(s)}</span></div>
-        <div class="tk"><i class="dl" style="background:${sunGrad(e, a)}"></i>${bars}</div></div>`; }).join('');
-    const tk = $('#tlr .tk'); if (tk) { const nl = $('#tlnow'), x = tk.offsetLeft + tk.offsetWidth / 2; nl.style.left = x + 'px'; }
-    const lt = new Date(n); $('#tlnowt').textContent = 'now · ' + String(lt.getHours()).padStart(2, '0') + ':' + String(lt.getMinutes()).padStart(2, '0');
-    const open = EXO.filter(e => ST[e.k].open), next = EXO.filter(e => !ST[e.k].open && ST[e.k].until).sort((x, y) => ST[x.k].until - ST[y.k].until)[0];
-    $('#sunLine').innerHTML = (open.length ? `Right now ${open.length === 1 ? 'one exchange is' : open.length + ' of 12 exchanges are'} open: ${open.map(e => esc(e.city)).join(', ')}. ` : 'Right now every exchange on the list is closed. ')
-      + (next ? `Next bell: ${esc(next.city)} opens in ${W.dur(ST[next.k].until - n)}. ` : '') + 'Every market on world is trading.';
+  orbit(); setInterval(() => { if (!document.hidden && scrollY < innerHeight * 2) orbit(); }, 5000);
+  // the three regions
+  let RI = -1;
+  function regionCard(i) {
+    const R0 = REG[i], ex = R0.ex.map(k => W.BYK[k]), ms = ROWS.filter(r => { const h = W.home(r); return h.ex && R0.ex.includes(h.ex.k); });
+    const open = ex.filter(e => ST[e.k].open).length, mv = ms.filter(r => isFinite(r.ch) && r.vol > 0).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 4);
+    $('#rgc').innerHTML = `<div class="rgcc"><div class="no">${two2(i + 1)} / 03 · REGION</div><h3>${esc(R0.name)}</h3>
+      <div class="rgs"><b>${open} of ${ex.length}</b> exchange${ex.length === 1 ? '' : 's'} open${ROWS.length ? ` · <b>${ms.length}</b> market${ms.length === 1 ? '' : 's'} call it home` : ''}</div>
+      <div class="rgl">${ex.map(e => `<a class="rgr" href="/cities#${e.k.toLowerCase()}" data-k="${e.k}"><b>${esc(e.city)}</b><span class="t" data-k="t"></span><span class="pill" data-k="p"></span></a>`).join('')}</div>
+      ${mv.length ? `<div class="rgm">${mv.map(r => `<a href="/app?m=${encodeURIComponent(r.coin)}">${M.logo(r.coin, r.sym)}<span>${esc(r.sym)}</span><em class="${M.cls(r.ch)}">${M.pct(r.ch)}</em></a>`).join('')}</div>` : ''}</div>`;
+    regionTick();
   }
-  timeline(); addEventListener('resize', () => { const tk = $('#tlr .tk'); if (tk) $('#tlnow').style.left = (tk.offsetLeft + tk.offsetWidth / 2) + 'px'; });
-  setInterval(() => { restate(); timeline(); }, 60000);
-  const tlo = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { $('#tl').classList.add('in'); tlo.disconnect(); } }), { threshold: .2 }); tlo.observe($('#tl'));
-  // ---------------- 02 since the bell
+  function regionTick() { const n = NOW(); $$('#rgc .rgr').forEach(a => { const e = W.BYK[a.dataset.k], p = W.parts(e.tz, n), s = ST[e.k]; a.querySelector('[data-k="t"]').textContent = `${two2(p.h)}:${two2(p.mi)}`; const pl = a.querySelector('[data-k="p"]'); pl.textContent = tag(s); pl.className = 'pill ' + pcls(s); }); }
+  $('#rgd').innerHTML = REG.map(() => '<i><b></b></i>').join('');
+  function regionAt(i, sub) { if (i !== RI) { RI = i; regionCard(i); } $$('#rgd i b').forEach((b, j) => { b.style.transform = `scaleX(${j < i ? 1 : j > i ? 0 : clamp(sub).toFixed(3)})`; }); }
+  // the twelve bells
+  let TI = -1;
+  $('#tdots').innerHTML = TOUR.map((e, i) => `<button type="button" data-i="${i}"><span>${esc(e.city.toUpperCase())}</span><i></i></button>`).join('');
+  function tourCard(i) {
+    const e = TOUR[i], s = ST[e.k], ms = ROWS.filter(r => { const h = W.home(r); return h.ex === e && (h.kind === 'exchange' || h.kind === 'hub'); }).slice(0, 5);
+    $('#tcard').innerHTML = `<div class="tcc"><div class="no">${two2(i + 1)} / 12 · ${esc(e.k)}</div><h3>${esc(e.city)}</h3><div class="xn">${esc(e.name)}</div>
+      <div class="tk2" id="tclk"></div><div class="tsl"><span class="pill ${pcls(s)}" id="tpl">${tag(s)}</span><span id="tnx"></span></div><div class="tlv mono" id="tlv"></div>
+      <div class="tml">${ms.length ? ms.map(r => `<a class="tmr" href="/app?m=${encodeURIComponent(r.coin)}" data-c="${esc(r.coin)}"><span class="mn">${M.logo(r.coin, r.sym)}<span>${esc(W.nameOf(r))}</span></span><span class="p">${M.px(MID[r.coin] || r.px)}</span><span class="c ${M.cls(r.ch)}">${M.pct(r.ch)}</span></a>`).join('') : `<div class="tnm">${ROWS.length ? 'No Hyperliquid market follows ' + esc(e.name) + ' yet. Its doors still open and close on this clock.' : 'Loading its markets…'}</div>`}</div></div>`;
+    if (!s.open && !s.lunch && s.bell) ms.forEach(r => { if (W.home(r).kind !== 'exchange') return; W.bellPath(r.coin, s.bell).then(v => { const el = $(`#tcard .tmr[data-c="${CSS.escape(r.coin)}"]`); if (v && el) { el.dataset.bell = v.px; tourTick(); } }).catch(() => { }); });
+    tourTick();
+  }
+  function tourTick() { if (TI < 0) return; const e = TOUR[TI], p = W.parts(e.tz, NOW()), s = ST[e.k], c = $('#tclk'); if (!c) return;
+    c.innerHTML = `${two2(p.h)}:${two2(p.mi)}<small>:${two2(p.s)}</small>`; const pl = $('#tpl'); pl.textContent = tag(s); pl.className = 'pill ' + pcls(s); $('#tnx').textContent = s.until ? stLine(s) : '';
+    $$('#tcard .tmr').forEach(r => { const v = MID[r.dataset.c]; if (v) M.roll(r.querySelector('.p'), M.px(v)); const b = +r.dataset.bell; if (b > 0 && v) { const mv = v / b - 1, c2 = r.querySelector('.c'); c2.className = 'c ' + M.cls(mv); c2.innerHTML = `${M.pct(mv)}<small>since bell</small>`; } });
+    const ct = (CITYT[e.k] || []).filter(x => NOW() - x < 60000); CITYT[e.k] = ct; const lv = $('#tlv'); if (lv) lv.innerHTML = ROWS.some(r => W.home(r).ex === e) ? `<i></i>${ct.length} trade${ct.length === 1 ? '' : 's'} in ${esc(e.city)}'s markets in the last minute` : '';
+    $$('#tdots button').forEach((b, j) => b.classList.toggle('o', ST[TOUR[j].k].open)); }
+  setInterval(() => { if (document.hidden) return; tourTick(); if (RI >= 0 && $('#dst').classList.contains('reg')) regionTick(); }, 1000);
+  // the scroll that drives it all
+  const EYE = { orb: ['35,786 km', 'Orbit'], reg: ['20,200 km', 'Three regions'], tour: ['408 km', 'Twelve bells'] };
+  let PH = '', EYP = '', PX = 0, PY = 0, MARK = { A2: 0, B1: 0, C0: 0, span: 1 };
+  if (!RM && matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { if (scrollY > innerHeight * .4) return; PX = e.clientX / innerWidth - .5; PY = e.clientY / innerHeight - .5; onScroll(); }, { passive: true });
+  function tourAt(p, tu) {
+    ['#tcw', '#tdots', '#tpr'].forEach(q => { $(q).style.opacity = tu.toFixed(3); });
+    if (tu <= 0) return; $('#tbar').style.transform = `scaleX(${p.toFixed(4)})`;
+    const f = p * (TOUR.length - 1), i0 = Math.min(TOUR.length - 2, Math.floor(f)), fu = f - i0, k = fu < .3 ? 0 : fu > .7 ? 1 : (fu - .3) / .4, sm = k * k * (3 - 2 * k), e0 = TOUR[i0], e1 = TOUR[i0 + 1];
+    const dl = ((e1.lon - e0.lon + 540) % 360) - 180; if (E) { E.spin(0); E.aim(clampLat(e0.lat + (e1.lat - e0.lat) * sm), e0.lon + dl * sm); }
+    const ci = sm < .5 ? i0 : i0 + 1; if (ci !== TI) { TI = ci; tourCard(TI); if (E) E.focus(TOUR[TI].k); $$('#tdots button').forEach((b, j) => b.classList.toggle('on', j === TI)); }
+  }
+  function descent() {
+    const t = $('#top'), H = innerHeight, g = { w: innerWidth, h: H }, y = Math.max(0, -t.getBoundingClientRect().top), span = t.offsetHeight - H, dst = $('#dst');
+    const A1 = .22 * H, A2 = 1.15 * H, B1 = A2 + 3 * H, C0 = B1 + .5 * H; MARK = { A2, B1, C0, span };
+    const fo = orbFit(g), fr = regFit(g), ft = tourFit(g), orb = $('#orb'), ort = $('#ort'), rgw = $('#rgw'); let ph, f;
+    if (y < A2) {
+      const u = ease(clamp((y - A1) / (A2 - A1))); f = { cx: lerp(fo.cx, fr.cx, u), cy: lerp(fo.cy, fr.cy, u), R: lerp(fo.R, fr.R, u) }; ph = u > .55 ? 'reg' : 'orb';
+      orb.style.opacity = clamp(1 - u * 2.2).toFixed(3); orb.style.transform = `translate(${(-PX * 12).toFixed(1)}px, ${(-70 * u - PY * 8).toFixed(1)}px)`; ort.style.opacity = clamp(1 - u * 2.8).toFixed(3);
+      $('#sch').style.opacity = clamp(1 - y / (.18 * H)).toFixed(3); rgw.style.opacity = clamp((u - .55) / .45).toFixed(3); tourAt(0, 0);
+      if (u <= 0) { if (PH !== 'orb0') { PH = 'orb0'; if (E) { E.free(); E.spin(1.1); E.focus(null); } } } else { PH = 'a'; if (E) { E.spin(0); E.aim(REG[0].lat, REG[0].lon); E.focus(null); } }
+      regionAt(0, 0);
+    } else if (y < B1) {
+      f = fr; ph = 'reg'; const q = (y - A2) / H, i = Math.min(2, Math.floor(q)); orb.style.opacity = 0; ort.style.opacity = 0; $('#sch').style.opacity = 0; rgw.style.opacity = 1; tourAt(0, 0); PH = 'b';
+      if (E) { E.spin(0); E.aim(REG[i].lat, REG[i].lon); E.focus(null); } regionAt(i, q - i); TI = -1;
+    } else {
+      const u = ease(clamp((y - B1) / (C0 - B1))); f = u < 1 ? { cx: lerp(fr.cx, ft.cx, u), cy: lerp(fr.cy, ft.cy, u), R: lerp(fr.R, ft.R, u) } : ft; ph = 'tour'; PH = 'c';
+      orb.style.opacity = 0; ort.style.opacity = 0; $('#sch').style.opacity = 0; rgw.style.opacity = clamp(1 - u * 2.2).toFixed(3); regionAt(2, 1);
+      tourAt(y < C0 ? 0 : clamp((y - C0) / (span - C0)), clamp((u - .3) / .7));
+    }
+    const pk = y < A1 ? 1 : 0; if (E) E.place(f.cx + PX * 16 * pk, f.cy + PY * 10 * pk, f.R);
+    dst.classList.toggle('reg', ph === 'reg'); dst.classList.toggle('tour', ph === 'tour');
+    if (ph !== EYP) { EYP = ph; $('#dsA').textContent = EYE[ph][0]; $('#dsT').textContent = EYE[ph][1]; }
+    if (!mob()) ort.style.top = fo.cy + 'px';
+  }
+  const goY = y => scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' });
+  $$('#tdots button').forEach(b => b.addEventListener('click', () => { const t = $('#top'), i = +b.dataset.i; goY(t.offsetTop + MARK.C0 + (MARK.span - MARK.C0) * (i / (TOUR.length - 1)) + 4); }));
+
+  // ================= 10 km: the clock wall =================
+  const P2 = (r, a) => [r * Math.sin(a * Math.PI / 180), -r * Math.cos(a * Math.PI / 180)];
+  const arc = (r, a0, a1) => { const [x0, y0] = P2(r, a0), [x1, y1] = P2(r, a1 - .001), lg = a1 - a0 > 180 ? 1 : 0; return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${lg} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+  function dial(e) {
+    const n = NOW(), p = W.parts(e.tz, n), mnow = p.h * 60 + p.mi + p.s / 60; let night = '', run = null;
+    for (let m = 0; m <= 1440; m += 10) { const dk = m < 1440 && W.daylight(e, W.sun(n + (m - mnow) * 60000)) < -.01;
+      if (dk && run == null) run = m; if (!dk && run != null) { night += `<path class="ngt" d="${arc(56, run / 4, m / 4)}"/>`; run = null; } }
+    const wk = W.parts(e.tz, n).wd, wkd = wk >= 1 && wk <= 5;
+    const ses = wkd ? e.S.map(([a, b]) => `<path class="ses" d="${arc(80, a / 4, b / 4)}"/>`).join('') : e.S.map(([a, b]) => `<path class="ses off" d="${arc(80, a / 4, b / 4)}"/>`).join('');
+    const ticks = Array.from({ length: 24 }, (_, h) => { const [x0, y0] = P2(h % 6 ? 86.5 : 84, h * 15), [x1, y1] = P2(90, h * 15); return `<line class="tick${h % 6 ? '' : ' m'}" x1="${x0.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${x1.toFixed(2)}" y2="${y1.toFixed(2)}"/>`; }).join('');
+    const lab = [[0, '00'], [6, '06'], [12, '12'], [18, '18']].map(([h, s]) => { const [x, y] = P2(22, h * 15); return `<text class="lbl" x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle">${s}</text>`; }).join('');
+    return `<svg viewBox="-96 -96 192 192" aria-hidden="true"><circle class="face" r="93"/><circle class="day" r="56"/>${night}<circle class="trk" r="80"/>${ses}${ticks}${lab}<g class="hand" data-k="h"><line x1="0" y1="12" x2="0" y2="-72"/><circle cx="0" cy="-76" r="3.6"/></g><circle class="hub" r="4.2"/></svg>`;
+  }
+  function wall() {
+    $('#cw').innerHTML = EW.map((e, i) => `<a class="ck rv d${(i % 4) + 1}" href="/cities#${e.k.toLowerCase()}" data-k="${e.k}">${dial(e)}<div class="ckn"><b>${esc(e.city)}</b><span class="mono" data-k="t"></span></div><div class="cks"><span class="pill" data-k="p"></span><small data-k="nx"></small></div></a>`).join('');
+    M.reveal($('#cw')); wallTick();
+  }
+  function wallTick() { const n = NOW();
+    $$('#cw .ck').forEach(c => { const e = W.BYK[c.dataset.k], p = W.parts(e.tz, n), s = ST[e.k], m = p.h * 60 + p.mi + p.s / 60;
+      c.querySelector('[data-k="h"]').setAttribute('transform', `rotate(${(m / 4).toFixed(2)})`); c.querySelector('[data-k="t"]').textContent = `${two2(p.h)}:${two2(p.mi)}:${two2(p.s)}`;
+      const pl = c.querySelector('[data-k="p"]'); pl.textContent = tag(s); pl.className = 'pill ' + pcls(s); c.querySelector('[data-k="nx"]').textContent = s.until ? stLine(s) : ''; c.classList.toggle('o', s.open); c.classList.toggle('l', !s.open && s.lunch); }); }
+  wall(); setInterval(() => { if (!document.hidden) wallTick(); }, 1000); setInterval(() => { if (!document.hidden) wall(); }, 30 * 60e3);
+
+  // ================= 1 km: departures =================
+  const FL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const SHORT = { Johannesburg: "JO'BURG" };
+  let FBV = false, FBM = null;
+  function bellEvents() { const n = NOW(), out = [];
+    W.EX.forEach(e => W.sessions(e, n, 0, 3).forEach((s, i, arr) => { const pv = arr[i - 1], lu = pv && !pv.last && s.a - pv.b < 4 * 3600e3;
+      if (s.a > n) out.push({ t: s.a, e, c: lu ? 'lu' : 'op', w: lu ? 'REOPENS' : 'OPENS' }); if (s.b > n) out.push({ t: s.b, e, c: s.last ? 'cl' : 'lu', w: s.last ? 'CLOSES' : 'LUNCH' }); }));
+    return out.sort((a, b) => a.t - b.t).slice(0, 8); }
+  const inStr = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? `${h}H ${two2(m % 60)}M` : m ? `${m}M` : 'NOW'; };
+  function flap(cell, str, delay) {
+    const w = +cell.dataset.w, s = String(str || '').toUpperCase().padEnd(w).slice(0, w);
+    if (cell.children.length !== w) cell.innerHTML = '<i data-c=" "></i>'.repeat(w);
+    [...s].forEach((ch, i) => { const tl = cell.children[i]; if (tl.dataset.c === ch) return; tl.dataset.c = ch;
+      if (RM || !FBV) { tl.textContent = ch; return; }
+      const steps = 2 + ((i * 7 + delay) % 3); let k = 0;
+      setTimeout(function go() { tl.classList.remove('f'); void tl.offsetWidth; tl.classList.add('f'); tl.textContent = k < steps ? FL[(Math.random() * FL.length) | 0] : ch; if (k++ < steps) setTimeout(go, 64); }, delay + i * 16); });
+  }
+  function boardBuild() { const m = mob(); FBM = m; const w = m ? [9, 6, 6] : [5, 12, 5, 7, 7, 3], hd = m ? ['City', 'Bell', 'In'] : ['Your time', 'City', 'Exch', 'Bell', 'In', 'Mkts'];
+    $('#fb').innerHTML = `<div class="fbh mono" role="row">${hd.map((h, i) => `<span role="columnheader" style="--w:${w[i]}">${h}</span>`).join('')}</div>` + Array.from({ length: 8 }, () => `<div class="fbr" role="row">${w.map((n, i) => `<span class="fl2${i === (m ? 1 : 3) ? ' bl' : ''}" role="cell" data-w="${n}" style="--w:${n}"></span>`).join('')}</div>`).join(''); }
+  function board() { if (FBM !== mob()) boardBuild(); const n = NOW(), ev = bellEvents(), rows = $$('#fb .fbr'), m = mob();
+    ev.forEach((x, r) => { const row = rows[r]; if (!row) return; const d = new Date(x.t), cnt = ROWS.filter(q => W.home(q).ex === x.e).length, city = m ? (SHORT[x.e.city] || x.e.city) : x.e.city;
+      row.className = 'fbr ' + x.c; const v = m ? [city, x.w === 'REOPENS' ? 'BACK' : x.w, inStr(x.t - n)] : [`${two2(d.getHours())}:${two2(d.getMinutes())}`, city, x.e.k, x.w, inStr(x.t - n), ROWS.length ? String(cnt) : '-'];
+      [...row.children].forEach((c, i) => flap(c, v[i], r * 70)); }); }
+  boardBuild(); board(); setInterval(() => { if (!document.hidden) board(); }, 15000); addEventListener('resize', () => { if (FBM !== mob()) board(); });
+  new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting && !FBV) { FBV = true; $$('#fb .fl2 i').forEach(t => { t.dataset.c = '\u0000'; }); board(); } }), { threshold: .25 }).observe($('#fb'));
+
+  // ================= 300 m: home towns, every market pinned to its city =================
+  const TWN = (() => {
+    const box = $('#twm'), cv = $('#twc'), x = cv.getContext('2d'), tip = $('#twt'), L = window.LAND, LAT0 = 72, LAT1 = -48, LON0 = -168, LON1 = 180;
+    let w = 0, h = 0, dpr = 1, sc = 1, ox = 0, oy = 0, nodes = [], labels = [], vis = false, t0 = 0, hov = null, land = null, landAt = 0; const BYC = {};
+    const pj = (la, lo) => [ox + (lo - LON0) * sc, oy + (LAT0 - la) * sc], dots = [];
+    if (L) L.rows.forEach((hx, r) => { const la = L.lat0 - r * L.step; if (r % 2) return; const n = L.n[r]; for (let c = 0; c < n; c += 2) if ((c >> 2) < hx.length && parseInt(hx[c >> 2], 16) & (8 >> (c & 3))) { const lo = -180 + (c + .5) * 360 / n; if (lo >= LON0 && la <= LAT0 && la >= LAT1) dots.push([la, lo, W.vec(la, lo)]); } });
+    const ANCH = { crypto: { lat: 4, lon: -146, label: 'EVERYWHERE · CRYPTO' }, private: { lat: 31, lon: -44, label: 'PRE-IPO' } };
+    function size() { const r = box.getBoundingClientRect(); if (!r.width) return; dpr = Math.min(devicePixelRatio || 1, 2); h = r.height; w = mob() ? Math.max(r.width, h * 2.8) : r.width; cv.style.width = w + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      sc = Math.min(w / (LON1 - LON0), h / (LAT0 - LAT1)); ox = (w - (LON1 - LON0) * sc) / 2; oy = (h - (LAT0 - LAT1) * sc) / 2; land = null; layout();
+      if (mob()) box.scrollLeft = Math.max(0, pj(0, 10)[0] - r.width / 2); }
+    function layout() {
+      if (!ROWS.length || !w) return; const mx = Math.max(...ROWS.map(r => r.vol || 0), 1), k = Math.max(.62, Math.min(1.25, sc / 3.6)), G = new Map();
+      const all = ROWS.map(r => { const hm = W.home(r), key = hm.ex ? hm.ex.k : hm.kind === 'private' ? 'private' : 'crypto', an = hm.ex ? { lat: hm.ex.lat, lon: hm.ex.lon } : ANCH[key];
+        return { r, key, ax: pj(an.lat, an.lon)[0], ay: pj(an.lat, an.lon)[1], rad: (1.7 + 7.6 * Math.sqrt((r.vol || 0) / mx)) * k }; }).sort((a, b) => b.rad - a.rad);
+      const cell = 16, grid = new Map(), gk = (i, j) => i * 100003 + j, put = q => { const kk = gk(Math.floor(q.x / cell), Math.floor(q.y / cell)); let b = grid.get(kk); if (!b) grid.set(kk, b = []); b.push(q); };
+      const fits = (px, py, rr) => { const m2 = rr + 12, i0 = Math.floor((px - m2) / cell), i1 = Math.floor((px + m2) / cell), j0 = Math.floor((py - m2) / cell), j1 = Math.floor((py + m2) / cell);
+        for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const b = grid.get(gk(i, j)); if (b) for (const q of b) { const dx = q.x - px, dy = q.y - py, d = q.rad + rr + 1; if (dx * dx + dy * dy < d * d) return false; } } return true; };
+      all.forEach((q, i) => { let s = 0; for (; s < 6000; s++) { const a = s * 2.39996, d = 2.1 * Math.sqrt(s) * k, px = q.ax + Math.cos(a) * d, py = q.ay + Math.sin(a) * d * .9; if (fits(px, py, q.rad)) { q.x = px; q.y = py; break; } }
+        if (q.x == null) { q.x = q.ax; q.y = q.ay; } q.dl = Math.min(i, 160) * 5; put(q); if (!G.has(q.key)) G.set(q.key, []); G.get(q.key).push(q); BYC[q.r.coin] = q; });
+      nodes = all; labels = [];
+      W.EX.forEach(e => { const g = G.get(e.k), [px, py] = pj(e.lat, e.lon); const top = g ? Math.min(...g.map(q => q.y - q.rad)) : py; labels.push({ x: px, y: top - 8, t: e.city.toUpperCase(), n: g ? g.length : 0, e }); });
+      Object.entries(ANCH).forEach(([key, a]) => { const g = G.get(key); if (!g) return; const [px] = pj(a.lat, a.lon), top = Math.min(...g.map(q => q.y - q.rad)); labels.push({ x: px, y: top - 8, t: a.label, n: g.length }); });
+      const nn = $('#twn'); if (nn) nn.textContent = `${ROWS.length} markets on ${new Set(nodes.map(q => q.key)).size} home towns`;
+    }
+    function landDraw() { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const lx = c.getContext('2d'); lx.setTransform(dpr, 0, 0, dpr, 0, 0); const sv = W.sun(), r0 = Math.max(1.1, sc * .55);
+      dots.forEach(([la, lo, v]) => { const d = v[0] * sv.v[0] + v[1] * sv.v[1] + v[2] * sv.v[2], [px, py] = pj(la, lo); lx.fillStyle = d > .05 ? 'rgba(118,150,215,.55)' : d > -.08 ? 'rgba(214,140,112,.48)' : 'rgba(92,108,148,.42)'; lx.fillRect(px - r0 / 2, py - r0 / 2, r0, r0); });
+      land = c; landAt = Date.now(); }
+    const tint = (ch, a) => { const kk = Math.min(1, Math.abs(ch || 0) / .05), al = (a * (.35 + .65 * Math.sqrt(kk))).toFixed(3); return (ch || 0) >= 0 ? `rgba(40,205,135,${al})` : `rgba(235,78,96,${al})`; };
+    function draw(t) { requestAnimationFrame(draw); if (!vis || document.hidden || !w) return; if (!land || Date.now() - landAt > 60000) landDraw();
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(land, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!t0) t0 = t; const el = t - t0;
+      labels.forEach(l => { const s = l.e ? ST[l.e.k] : null; x.fillStyle = s ? (s.open ? '#45e6a0' : s.lunch ? '#ffb066' : 'rgba(233,238,246,.55)') : '#ffd59a'; if (l.e) { const [px, py] = pj(l.e.lat, l.e.lon); x.beginPath(); x.arc(px, py, 2.2, 0, 7); x.fill(); } });
+      nodes.forEach(q => { const u = RM ? 1 : ease(clamp((el - q.dl) / 900)); if (u <= 0) return; const px = lerp(q.ax, q.x, u), py = lerp(q.ay, q.y, u), rr = q.rad * (.4 + .6 * u);
+        x.fillStyle = q.r.cat === 'Crypto' ? tint(q.r.ch, .9) : tint(q.r.ch, 1); x.beginPath(); x.arc(px, py, rr, 0, 7); x.fill();
+        if (q === hov) { x.strokeStyle = '#fff'; x.lineWidth = 1.6; x.beginPath(); x.arc(px, py, rr + 2.5, 0, 7); x.stroke(); }
+        if (q.pt) { const v = (t - q.pt) / 900; if (v < 1) { x.strokeStyle = q.ps === 'A' ? `rgba(255,120,135,${(1 - v) * .9})` : `rgba(120,255,190,${(1 - v) * .9})`; x.lineWidth = 1.2; x.beginPath(); x.arc(px, py, rr + 2 + v * 12, 0, 7); x.stroke(); } else q.pt = 0; } });
+      x.font = '600 10px Inter, system-ui, sans-serif'; x.textAlign = 'center'; const bx = [];
+      labels.forEach(l => { if (!l.n && w < 700) return; const tw = x.measureText(l.t).width, b = [l.x - tw / 2 - 3, l.y - 9, l.x + tw / 2 + 3, l.y + 3]; if (bx.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return; bx.push(b);
+        x.fillStyle = 'rgba(4,6,13,.7)'; x.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); x.fillStyle = l.n ? 'rgba(233,238,246,.92)' : 'rgba(233,238,246,.42)'; x.fillText(l.t, l.x, l.y); });
+      x.textAlign = 'left'; }
+    requestAnimationFrame(draw);
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !t0) t0 = 0; }, { threshold: .05 }).observe(box);
+    let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(size, 160); });
+    const pick = e => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = null, bd = 1e9; for (const q of nodes) { const d = Math.hypot(q.x - mx, q.y - my) - q.rad; if (d < 4 && d < bd) { bd = d; best = q; } } return best; };
+    cv.addEventListener('pointermove', e => { const q = pick(e); hov = q; cv.style.cursor = q ? 'pointer' : 'default'; if (!q) { tip.hidden = true; return; }
+      const r = q.r, hm = W.home(r), br = box.getBoundingClientRect(), v = MID[r.coin] || r.px;
+      tip.innerHTML = `<div class="tth">${M.logo(r.coin, r.sym)}<b>${esc(W.nameOf(r))}</b></div><div class="ttc mono">${hm.ex ? esc(hm.ex.city) + ' · ' + tag(ST[hm.ex.k]).toLowerCase() : hm.kind === 'crypto' ? 'Everywhere · always open' : 'Pre-IPO · always open'}</div><div class="ttr mono"><span>${M.px(v)}</span><em class="${M.cls(r.ch)}">${M.pct(r.ch)}</em></div><div class="ttv mono">${M.usd(r.vol)} traded in 24h</div>`;
+      tip.hidden = false; const tx = e.clientX - br.left + 14, ty = e.clientY - br.top + 14; tip.style.left = Math.min(tx, br.width - 220) + 'px'; tip.style.top = Math.min(ty, br.height - 110) + 'px'; });
+    cv.addEventListener('pointerleave', () => { hov = null; tip.hidden = true; });
+    cv.addEventListener('click', e => { const q = pick(e); if (q) location.href = '/app?m=' + encodeURIComponent(q.r.coin); });
+    return { build: size, ping(coin, side) { const q = BYC[coin]; if (q && vis && !RM) { q.pt = performance.now(); q.ps = side; } } };
+  })();
+
+  // ================= 30 m: while they sleep (since the bell) =================
   const BELL = new Map();
   function closedMarkets() { return ROWS.filter(r => { const h = W.home(r); if (h.kind !== 'exchange') return false; const s = ST[h.ex.k]; return !s.open && !s.lunch && s.bell; }).slice(0, 10); }
   async function bells() {
@@ -71,33 +238,14 @@
       const bar = q('bar'); bar.className = b.mv >= 0 ? 'up' : 'dn'; requestAnimationFrame(() => { bar.style.width = (Math.abs(b.mv) / mx * 48).toFixed(2) + '%'; });
       q('sp').innerHTML = M.spark([...(b.path || []), b.now], 74, 26, b.mv >= 0); });
   }
-  // ---------------- 03 cities
-  function cityCards() {
-    const homeOf = e => ROWS.filter(r => { const h = W.home(r); return h.ex === e && (h.kind === 'exchange' || h.kind === 'hub'); });
-    $('#cg').innerHTML = EXO.map((e, i) => { const ms = homeOf(e);
-      return `<a class="cc rv d${(i % 4) + 1}" href="/cities#${e.k.toLowerCase()}" data-k="${e.k}"><i class="sky"></i>
-        <div class="top"><div><h3>${esc(e.city)}</h3><div class="exn2">${esc(e.name)}</div></div><i class="sun"></i></div>
-        <div class="clk" data-k="clk">--:--<small>:--</small></div>
-        <div class="st"><span class="pill" data-k="pill"></span><span data-k="nx"></span></div>
-        <div class="lg">${ms.length ? ms.slice(0, 6).map(r => M.logo(r.coin, r.sym)).join('') + `<em>${ms.length} market${ms.length === 1 ? '' : 's'}</em>` : '<em style="margin-left:0">No markets listed here yet</em>'}</div></a>`; }).join('');
-    M.reveal($('#cg')); clockTick();
-  }
-  function clockTick() {
-    const n = NOW(), sv = W.sun(n);
-    $$('#cg .cc').forEach(c => { const e = W.BYK[c.dataset.k], p = W.parts(e.tz, n), s = ST[e.k], d = W.daylight(e, sv);
-      c.querySelector('[data-k="clk"]').innerHTML = `${String(p.h).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}<small>:${String(p.s).padStart(2, '0')}</small>`;
-      const pl = c.querySelector('[data-k="pill"]'); pl.textContent = tag(s); pl.className = 'pill ' + pcls(s); c.querySelector('[data-k="nx"]').textContent = s.until ? stLine(s) : '';
-      const sn = c.querySelector('.sun'); sn.className = 'sun ' + (d > -.03 ? 'd' : 'n');
-      c.querySelector('.sky').style.background = d > .08 ? 'linear-gradient(165deg, rgba(70,110,200,.32), rgba(70,110,200,0) 60%)' : d > -.06 ? 'linear-gradient(165deg, rgba(255,150,90,.26), rgba(255,150,90,0) 60%)' : 'none'; });
-  }
-  setInterval(() => { if (!document.hidden) clockTick(); }, 1000);
-  // ---------------- 04 the world's tape + 05 counts, fed by the websocket
+
+  // ================= 0 m: street level, the world's tape =================
   const TP = $('#tp'), WIN = [], CITYT = {}; let tpFirst = true, lastRow = 0;
   function tapeRow(r, t, n) {
     const h = W.home(r), city = h.ex ? h.ex.city : r.cat === 'Crypto' ? 'Everywhere' : 'Always on', d = new Date(t.time || NOW());
     if (tpFirst) { TP.innerHTML = ''; tpFirst = false; }
     const el = document.createElement('div'); el.className = 'tq' + (n >= 100000 ? ' big' : '') + (t.side === 'A' ? ' s' : '');
-    el.innerHTML = `<span class="tm">${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}</span><span class="ci">${esc(city.toUpperCase())}</span>
+    el.innerHTML = `<span class="tm">${two2(d.getHours())}:${two2(d.getMinutes())}:${two2(d.getSeconds())}</span><span class="ci">${esc(city.toUpperCase())}</span>
       <span class="mk">${M.logo(r.coin, r.sym)}<span>${esc(W.nameOf(r))}</span></span><span class="sd ${t.side === 'B' ? 'up' : 'dn'}">${t.side === 'B' ? 'BUY' : 'SELL'}</span><span class="nt ${t.side === 'B' ? 'up' : 'dn'}">${M.usd(n)}</span>`;
     TP.prepend(el); while (TP.children.length > 14) TP.lastChild.remove();
   }
@@ -110,41 +258,104 @@
   function onTrade(coin, list, snap) {
     const r = BY[coin]; if (!r || !Array.isArray(list)) return;
     list.forEach(t => { const n = (+t.px) * (+t.sz); if (!(n > 0)) return;
-      if (snap) return; WIN.push({ t: NOW(), n, b: t.side === 'B' }); const hx = W.home(r).ex; if (hx) (CITYT[hx.k] = CITYT[hx.k] || []).push(NOW());
-      const h = W.home(r), k = Math.max(0, Math.min(1, Math.log10(n / 1000) / 3));
-      if (E) { if (h.ex) E.pulse(h.ex.v, k, t.side, n >= 50000 ? `${r.sym} ${M.usd(n)}` : ''); else if (n >= 5000) E.meteor(k, t.side); }
-      MS.ping(h.ex, k, t.side);
+      if (snap) return; WIN.push({ t: NOW(), n, b: t.side === 'B' }); const h = W.home(r); if (h.ex) (CITYT[h.ex.k] = CITYT[h.ex.k] || []).push(NOW());
+      const k = Math.max(0, Math.min(1, Math.log10(n / 1000) / 3));
+      if (E && scrollY < $('#top').offsetHeight) { if (h.ex) E.pulse(h.ex.v, k, t.side, n >= 50000 ? `${r.sym} ${M.usd(n)}` : ''); else if (n >= 5000) E.meteor(k, t.side); }
+      MS.ping(h.ex, k, t.side); TWN.ping(coin, t.side);
       if (n >= 300 && NOW() - lastRow > 140) { lastRow = NOW(); tapeRow(r, t, n); } });
   }
   function feed() {
     const pick = new Set(['BTC', 'ETH', 'SOL', 'HYPE', 'XRP', 'DOGE']);
-    EXO.forEach(e => ROWS.filter(r => { const h = W.home(r); return h.ex === e; }).slice(0, 3).forEach(r => pick.add(r.coin)));
-    ROWS.filter(r => r.cat !== 'Crypto').slice(0, 10).forEach(r => pick.add(r.coin));
-    [...pick].filter(c => BY[c]).slice(0, 34).forEach(coin => { let first = true; M.ws.sub({ type: 'trades', coin }, d => { onTrade(coin, Array.isArray(d) ? d : d && d.data, first); first = false; }); });
+    EXO.forEach(e => ROWS.filter(r => W.home(r).ex === e).slice(0, 3).forEach(r => pick.add(r.coin)));
+    ROWS.filter(r => r.cat !== 'Crypto').slice(0, 12).forEach(r => pick.add(r.coin));
+    [...pick].filter(c => BY[c]).slice(0, 36).forEach(coin => { let first = true; M.ws.sub({ type: 'trades', coin }, d => { onTrade(coin, Array.isArray(d) ? d : d && d.data, first); first = false; }); });
   }
-  // the flat map under the tape: dotted land with the real day/night, the exchange cities, and a ping for every print
+  // the flat map under the tape: dotted land with the real day and night, the exchange cities, a ping for every print
   const MS = (() => {
     const cv = $('#ms'); if (!cv) return { ping() { } }; const x = cv.getContext('2d'), P = [], L = window.LAND; let w = 0, h = 0, dpr = 1, dots = [], vis = false;
     if (L) L.rows.forEach((hx, r) => { const la = L.lat0 - r * L.step; if (r % 2) return; const n = L.n[r];
       for (let c = 0; c < n; c += 2) if ((c >> 2) < hx.length && parseInt(hx[c >> 2], 16) & (8 >> (c & 3))) { const lo = -180 + (c + .5) * 360 / n; dots.push([la, lo, W.vec(la, lo)]); } });
-    const sz = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); w = r.width; h = r.height; cv.width = w * dpr; cv.height = h * dpr; fitm(); }; addEventListener('resize', sz);
     let sc = 1, ox0 = 0, latC = 14; const fitm = () => { sc = Math.max(w / 360, h / 136); ox0 = (w - 360 * sc) / 2; latC = h / sc >= 136 ? 10 : 14; };
+    const sz = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); w = r.width; h = r.height; cv.width = w * dpr; cv.height = h * dpr; fitm(); }; addEventListener('resize', sz);
     const pj = (la, lo) => [ox0 + (lo + 180) * sc, h / 2 + (latC - la) * sc];
-    sz();
-    new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(cv);
+    sz(); new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(cv);
     function draw(t) { requestAnimationFrame(draw); if (!vis || document.hidden) return;
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); const sv = W.sun(), r0 = Math.max(1.1, sc * .62);
       dots.forEach(([la, lo, v]) => { const d = v[0] * sv.v[0] + v[1] * sv.v[1] + v[2] * sv.v[2], [px, py] = pj(la, lo); x.fillStyle = d > .05 ? 'rgba(120,150,210,.55)' : d > -.08 ? 'rgba(200,130,110,.45)' : 'rgba(90,104,140,.32)'; x.fillRect(px - r0 / 2, py - r0 / 2, r0, r0); });
-      const bx = []; ['NYSE', 'LSE', 'TSE', 'HKEX', 'SSE', 'KRX', 'XETRA', 'NSE', 'ASX', 'TSX', 'B3', 'JSE'].map(k => W.BYK[k]).forEach(e => { const [px, py] = pj(e.lat, e.lon), s = ST[e.k]; x.fillStyle = s.open ? '#45e6a0' : s.lunch ? '#ffb066' : 'rgba(233,238,246,.7)'; x.beginPath(); x.arc(px, py, 3, 0, 7); x.fill();
+      const bx = []; EXO.forEach(e => { const [px, py] = pj(e.lat, e.lon), s = ST[e.k]; x.fillStyle = s.open ? '#45e6a0' : s.lunch ? '#ffb066' : 'rgba(233,238,246,.7)'; x.beginPath(); x.arc(px, py, 3, 0, 7); x.fill();
         if (w > 640) { x.font = '600 10px Inter, sans-serif'; const tw = x.measureText(e.city.toUpperCase()).width, b = [px + 5, py - 7, px + 9 + tw, py + 7]; if (bx.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return; bx.push(b); x.fillStyle = 'rgba(233,238,246,.78)'; x.fillText(e.city.toUpperCase(), px + 7, py + 3.5); } });
       for (let i = P.length - 1; i >= 0; i--) { const p = P[i], u = (t - p.t0) / 1400; if (u >= 1) { P.splice(i, 1); continue; } const [px, py] = pj(p.la, p.lo);
-        x.strokeStyle = `rgba(${p.c},${(1 - u) * .9})`; x.lineWidth = 1.3; x.beginPath(); x.arc(px, py, 3 + u * (10 + 24 * p.k), 0, 7); x.stroke(); }
-    }
+        x.strokeStyle = `rgba(${p.c},${(1 - u) * .9})`; x.lineWidth = 1.3; x.beginPath(); x.arc(px, py, 3 + u * (10 + 24 * p.k), 0, 7); x.stroke(); } }
     requestAnimationFrame(draw);
-    return { ping(ex, k, side) { if (RM || P.length > 60) return; let la, lo; if (ex) { la = ex.lat; lo = ex.lon; } else { const d = dots[Math.floor(Math.random() * dots.length)]; if (!d) return; [la, lo] = d; }
+    return { ping(ex, k, side) { if (RM || P.length > 60 || !vis) return; let la, lo; if (ex) { la = ex.lat; lo = ex.lon; } else { const d = dots[Math.floor(Math.random() * dots.length)]; if (!d) return; [la, lo] = d; }
       P.push({ la, lo, k, c: side === 'B' ? '69,230,160' : '255,107,120', t0: performance.now() }); } };
   })();
-  // ---------------- 05 counts and the marquee
+
+  // ================= 1 market: one live order book =================
+  const OB = { coin: null, off: [], bids: [], asks: [], trades: [], last: 0, mid: 0, spr: null, bell: null, tm: 0 };
+  const fmtSz = v => v >= 100000 ? M.short ? Math.round(v).toLocaleString('en-US') : String(Math.round(v)) : v >= 1000 ? Math.round(v).toLocaleString('en-US') : v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v.toFixed(4);
+  function bookPicks() {
+    const sleep = ROWS.filter(r => { const h = W.home(r); return r.cat !== 'Crypto' && h.kind === 'exchange' && !ST[h.ex.k].open && r.vol > 0; }).sort((a, b) => b.vol - a.vol);
+    const any = ROWS.filter(r => { const k = W.home(r).kind; return r.cat !== 'Crypto' && (k === 'exchange' || k === 'hub') && r.vol > 0; }).sort((a, b) => b.vol - a.vol), out = [], seen = new Set();
+    [...sleep, ...any].forEach(r => { const nm = W.nameOf(r); if (out.length < 4 && !out.includes(r) && !seen.has(nm)) { out.push(r); seen.add(nm); } }); return out;
+  }
+  function markTab() { $$('#obt button').forEach(b => { const on = b.dataset.c === OB.coin; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); }
+  function bookTabs() {
+    const L = bookPicks(); if (!L.length) { $('#obi').innerHTML = '<div class="empty">No markets to show right now.</div>'; return; }
+    $('#obt').innerHTML = L.map(r => { const h = W.home(r), s = h.ex ? ST[h.ex.k] : null; return `<button type="button" role="tab" data-c="${esc(r.coin)}" aria-selected="false">${M.logo(r.coin, r.sym)}<span><b>${esc(W.nameOf(r))}</b><small><i class="${s ? pcls(s) : 'o'}"></i>${h.ex ? esc(h.ex.city) + ' · ' + tag(s).toLowerCase() : 'Everywhere'}</small></span></button>`; }).join('');
+    $$('#obt button').forEach(b => b.addEventListener('click', () => { if (b.dataset.c !== OB.coin) bookOpen(b.dataset.c); }));
+    if (!OB.coin || !L.some(r => r.coin === OB.coin)) { if (OBV) bookOpen(L[0].coin); else OB.want = L[0].coin; } else markTab();
+  }
+  function bookOpen(coin) {
+    OB.off.forEach(f => { try { f.off(); } catch (e) { } }); Object.assign(OB, { off: [], coin, bids: [], asks: [], trades: [], mid: 0, spr: null, bell: null }); markTab();
+    const r = BY[coin]; if (!r) return; const h = W.home(r), s = h.ex ? ST[h.ex.k] : null;
+    if (h.ex && s && !s.open && !s.lunch && s.bell) W.bellPath(coin, s.bell).then(v => { if (v && OB.coin === coin) { OB.bell = v.px; bookInfoLive(); } }).catch(() => { });
+    OB.off.push(M.ws.sub({ type: 'l2Book', coin }, d => { const b = d && d.levels ? d : d && d.data; if (!b || !b.levels || OB.coin !== coin) return; OB.bids = b.levels[0] || []; OB.asks = b.levels[1] || []; bookDraw(); }));
+    let first = true; OB.off.push(M.ws.sub({ type: 'trades', coin }, d => { const L = Array.isArray(d) ? d : d && d.data; if (!Array.isArray(L) || OB.coin !== coin) return;
+      L.slice().sort((a, b) => a.time - b.time).forEach(t => OB.trades.unshift({ px: +t.px, sz: +t.sz, side: t.side, time: t.time, fresh: !first })); first = false; OB.trades = OB.trades.slice(0, 16); tradesDraw(); }));
+    M.book(coin).then(b => { if (b && b.levels && OB.coin === coin && !OB.bids.length) { OB.bids = b.levels[0] || []; OB.asks = b.levels[1] || []; bookDraw(); } }).catch(() => { });
+    M.trades(coin).then(L => { if (Array.isArray(L) && OB.coin === coin && !OB.trades.length) { OB.trades = L.slice(0, 16).map(t => ({ px: +t.px, sz: +t.sz, side: t.side, time: t.time })); tradesDraw(); } }).catch(() => { });
+    $('#obk').innerHTML = '<div class="empty" style="margin:16px">Opening the book…</div>'; $('#obr').innerHTML = ''; bookInfo();
+  }
+  function bookDraw() {
+    const n = performance.now(); if (n - OB.last < 220) { clearTimeout(OB.tm); OB.tm = setTimeout(bookDraw, 240); return; } OB.last = n;
+    const nr = mob() ? 7 : 9, asks = OB.asks.slice(0, nr).map(l => ({ px: +l.px, sz: +l.sz })), bids = OB.bids.slice(0, nr).map(l => ({ px: +l.px, sz: +l.sz }));
+    if (!asks.length || !bids.length) return;
+    let ca = 0; const A = asks.map(l => ({ ...l, cum: ca += l.sz })); let cb = 0; const B = bids.map(l => ({ ...l, cum: cb += l.sz })); const mx = Math.max(ca, cb) || 1;
+    const row = (l, s) => `<div class="obl ${s}"><i style="width:${(l.cum / mx * 100).toFixed(1)}%"></i><span>${M.px(l.px)}</span><span>${fmtSz(l.sz)}</span><span>${fmtSz(l.cum)}</span></div>`;
+    const mid = (asks[0].px + bids[0].px) / 2, spr = (asks[0].px - bids[0].px) / mid * 1e4, up = !OB.mid || mid >= OB.mid;
+    $('#obk').innerHTML = `<div class="obh2 mono"><span>Price</span><span>Size</span><span>Total</span></div>${A.slice().reverse().map(l => row(l, 'a')).join('')}<div class="obm"><b class="mono ${up ? 'up' : 'dn'}">${M.px(mid)}</b><span class="mono">spread ${spr.toFixed(1)} bps</span></div>${B.map(l => row(l, 'b')).join('')}`;
+    OB.mid = mid; OB.spr = spr; bookInfoLive();
+  }
+  function tradesDraw() {
+    $('#obr').innerHTML = `<div class="obh2 mono"><span>Last trades</span><span>Size</span><span>Time</span></div>` + (OB.trades.length ? OB.trades.slice(0, mob() ? 8 : 15).map(t => { const d = new Date(t.time);
+      return `<div class="obp2 ${t.side === 'B' ? 'up' : 'dn'}${t.fresh ? ' nw' : ''}"><span>${M.px(t.px)}</span><span>${fmtSz(t.sz)}</span><span>${two2(d.getHours())}:${two2(d.getMinutes())}:${two2(d.getSeconds())}</span></div>`; }).join('') : '<div class="empty" style="margin:16px">Waiting for the next print…</div>');
+    OB.trades.forEach(t => { t.fresh = false; });
+  }
+  function bookInfo() {
+    const r = BY[OB.coin]; if (!r) return; const h = W.home(r), e = h.ex;
+    $('#obi').innerHTML = `<div class="obn">${M.logo(r.coin, r.sym)}<div><h3>${esc(W.nameOf(r))}</h3><small class="mono">${esc(r.sym)} · ${esc(r.cat)}</small></div></div>
+      ${e ? `<div class="obc"><b class="mono" data-k="clk"></b><span>in ${esc(e.city)}</span><span class="pill" data-k="pl"></span></div><p class="obs" data-k="ln"></p>` : '<p class="obs">Crypto has no home exchange. It is always open.</p>'}
+      <div class="obpx mono" data-k="px">—</div>
+      <div class="obf"><div><span>24 hours</span><b class="mono ${M.cls(r.ch)}">${M.pct(r.ch)}</b></div><div><span>Since the bell</span><b class="mono" data-k="sb">—</b></div>
+        <div><span>Funding per hour</span><b class="mono ${r.fund >= 0 ? 'up' : 'dn'}">${r.fund != null && isFinite(r.fund) ? (r.fund * 100).toFixed(4) + '%' : '—'}</b></div><div><span>Next funding in</span><b class="mono" data-k="nf">—</b></div>
+        <div><span>Spread</span><b class="mono" data-k="sp">—</b></div><div><span>Traded in 24 hours</span><b class="mono">${M.usd(r.vol)}</b></div></div>
+      <a class="btn ghost obgo" href="/app?m=${encodeURIComponent(r.coin)}">Trade ${esc(r.sym)} in the terminal <span class="ar">→</span></a>`;
+    bookInfoLive();
+  }
+  function bookInfoLive() {
+    const r = BY[OB.coin]; if (!r || !$('#obi .obn')) return; const q = k => $(`#obi [data-k="${k}"]`), h = W.home(r), e = h.ex, n = NOW(), px = OB.mid || MID[r.coin] || r.px;
+    const pe = q('px'); if (pe) M.roll(pe, M.px(px));
+    if (e) { const p = W.parts(e.tz, n), s = ST[e.k]; q('clk').textContent = `${two2(p.h)}:${two2(p.mi)}:${two2(p.s)}`; const pl = q('pl'); pl.textContent = tag(s); pl.className = 'pill ' + pcls(s);
+      q('ln').textContent = s.open ? `${e.name} is open and ${stLine(s)}.` : s.lunch ? `${e.name} is at lunch and ${stLine(s)}.` : `${e.name} is closed and ${stLine(s)}. This book is trading anyway.`; }
+    const sb = q('sb'); if (sb) { if (OB.bell) { const mv = px / OB.bell - 1; sb.textContent = M.pct(mv); sb.className = 'mono ' + M.cls(mv); } else { sb.textContent = e && (ST[e.k].open || ST[e.k].lunch) ? 'open now' : '—'; sb.className = 'mono'; } }
+    const nx = Math.ceil((n + 1) / 3600e3) * 3600e3, s2 = Math.floor((nx - n) / 1000), nf = q('nf'); if (nf) nf.textContent = two2(Math.floor(s2 / 60)) + ':' + two2(s2 % 60);
+    const sp = q('sp'); if (sp && OB.spr != null) sp.textContent = OB.spr.toFixed(1) + ' bps';
+  }
+  setInterval(() => { if (!document.hidden && OB.coin) bookInfoLive(); }, 1000);
+  let OBV = false; new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting && !OBV) { OBV = true; if (OB.want && !OB.coin) bookOpen(OB.want); } }), { rootMargin: '400px 0px' }).observe($('#ob'));
+
+  // ================= back up: every market at once =================
   function counts() {
     const c = k => ROWS.filter(r => r.cat === k).length;
     const C = [['All markets', ROWS.length], ['Crypto', c('Crypto')], ['Stocks', c('Stocks')], ['Indices and ETFs', c('Indices')], ['Commodities', c('Commodities')], ['Currencies', c('FX')]];
@@ -154,17 +365,6 @@
     const row = (a, cl) => `<div class="mqr ${cl}">${a.map(item).join('')}${a.map(item).join('')}</div>`;
     $('#mq').innerHTML = row(top.filter((_, i) => i % 2 === 0), '') + row(top.filter((_, i) => i % 2 === 1), 'r');
   }
-
-  // ---------------- next bells (under the timeline)
-  function nextBells() {
-    const n = NOW(), E = [];
-    EXO.forEach(e => W.sessions(e, n, 0, 3).forEach((s, i, arr) => { const prev = arr[i - 1], lu = prev && !prev.last && s.a - prev.b < 4 * 3600e3;
-      if (s.a > n) E.push({ t: s.a, e, c: lu ? 'lu' : 'op', w: lu ? 'back from lunch' : 'opens' }); if (s.b > n) E.push({ t: s.b, e, c: s.last ? 'cl' : 'lu', w: s.last ? 'closes' : 'lunch break' }); }));
-    E.sort((x, y) => x.t - y.t);
-    $('#nbs').innerHTML = E.slice(0, 4).map(x => `<div class="nbc ${x.c}"><span>${x.c === 'op' ? 'Opening bell' : x.c === 'cl' ? 'Closing bell' : 'Lunch'}</span><b data-t="${x.t}">${W.dur(x.t - n)}</b><small>${esc(x.e.city)} ${x.w}</small></div>`).join('');
-  }
-  nextBells(); setInterval(() => { if (document.hidden) return; const n = NOW(); $$('#nbs b').forEach(b => { const t = +b.dataset.t; b.textContent = t > n ? W.dur(t - n) : 'now'; }); }, 1000); setInterval(nextBells, 60000);
-  // ---------------- the world in one picture (mini heatmap)
   function squarify(items, x, y, w, h) { const out = []; let rest = items;
     while (rest.length && w > 0 && h > 0) { const short2 = Math.min(w, h), total = rest.reduce((a, b) => a + b.v, 0), sc = w * h / total; let row = [], best = Infinity, sum = 0, i = 0;
       while (i < rest.length) { const a = rest[i].v * sc, s2 = sum + a, mxv = Math.max(a, ...row.map(q => q.v * sc)), mnv = Math.min(a, ...row.map(q => q.v * sc)), ratio = Math.max(short2 * short2 * mxv / (s2 * s2), s2 * s2 / (short2 * short2 * mnv));
@@ -175,8 +375,8 @@
     return out; }
   function miniHeat() {
     const box = $('#mhm'); if (!box || !ROWS.length) return; const Wd = box.clientWidth, Ht = box.clientHeight; box.innerHTML = '';
-    const REG = [['Americas', ['NYSE', 'TSX', 'B3']], ['Europe and Africa', ['LSE', 'XETRA', 'JSE']], ['Asia and Pacific', ['NSE', 'SSE', 'HKEX', 'KRX', 'TSE', 'ASX']]];
-    const reg = r => { const h = W.home(r); if (h.kind === 'crypto') return 'Everywhere'; if (h.kind === 'private') return 'Pre-IPO'; if (h.kind === 'always') return 'Always on'; const g = REG.find(([, k]) => k.includes(h.ex.k)); return g ? g[0] : 'Elsewhere'; };
+    const RG = [['Americas', ['NYSE', 'TSX', 'B3']], ['Europe and Africa', ['LSE', 'XETRA', 'JSE']], ['Asia and Pacific', ['NSE', 'SSE', 'HKEX', 'KRX', 'TSE', 'ASX']]];
+    const reg = r => { const h = W.home(r); if (h.kind === 'crypto') return 'Everywhere'; if (h.kind === 'private') return 'Pre-IPO'; if (h.kind === 'always') return 'Always on'; const g = RG.find(([, k]) => k.includes(h.ex.k)); return g ? g[0] : 'Elsewhere'; };
     const val = r => Math.pow(Math.max(1, r.vol), .55), G = new Map(); ROWS.filter(r => r.vol > 0).forEach(r => { const g = reg(r); if (!G.has(g)) G.set(g, []); G.get(g).push(r); });
     const groups = [...G.entries()].map(([g, rs]) => ({ g, rs: rs.slice(0, 30), v: rs.reduce((a, r) => a + val(r), 0) })).sort((a, b) => b.v - a.v);
     const tint = ch => { const k = Math.min(1, Math.abs(ch) / .06), a = (.16 + .66 * Math.sqrt(k)).toFixed(3); return ch >= 0 ? `rgba(28,170,112,${a})` : `rgba(218,70,88,${a})`; };
@@ -189,82 +389,34 @@
     const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { box.classList.add('in'); io.disconnect(); } }), { threshold: .2 }); io.observe(box);
   }
   let mhr; addEventListener('resize', () => { clearTimeout(mhr); mhr = setTimeout(miniHeat, 200); });
-  // ---------------- funding, every hour
-  function funding() {
-    const L = ROWS.filter(r => r.fund && r.vol > 1e5), yr = f => f * 24 * 365;
-    const row = r => { const h = W.home(r); return `<a class="fr" href="/app?m=${encodeURIComponent(r.coin)}"><span class="mn">${M.logo(r.coin, r.sym)}<span>${esc(r.sym)}</span></span><small>${h.ex ? esc(h.ex.city) : h.kind === 'crypto' ? 'Everywhere' : 'Pre-IPO'}</small><em class="${r.fund >= 0 ? 'up' : 'dn'}">${(yr(r.fund) * 100).toFixed(1)}%/yr</em></a>`; };
-    const P = L.filter(r => r.fund > 0).sort((a, b) => b.fund - a.fund).slice(0, 6), N = L.filter(r => r.fund < 0).sort((a, b) => a.fund - b.fund).slice(0, 6);
-    $('#fdP').innerHTML = P.length ? P.map(row).join('') : '<div class="empty" style="margin:12px">No market charges longs right now.</div>';
-    $('#fdN').innerHTML = N.length ? N.map(row).join('') : '<div class="empty" style="margin:12px">No market charges shorts right now.</div>';
-  }
-  setInterval(() => { if (document.hidden) return; const n = NOW(), nx = Math.ceil((n + 1) / 3600e3) * 3600e3, s = Math.floor((nx - n) / 1000); $('#fdT').textContent = two2(Math.floor(s / 60)) + ':' + two2(s % 60); }, 1000);
-  const two2 = v => String(v).padStart(2, '0');
 
-  // ---------------- 01 around the world in twelve bells: a pinned scroll journey round the live Earth
-  const TOUR = ['ASX', 'TSE', 'KRX', 'SSE', 'HKEX', 'NSE', 'JSE', 'XETRA', 'LSE', 'B3', 'TSX', 'NYSE'].map(k => W.BYK[k]);
-  const clampLat = v => Math.max(-18, Math.min(48, v));
-  const TE = E; let TI = -1;
-  $('#tdots').innerHTML = TOUR.map((e, i) => `<button type="button" data-i="${i}"><span>${esc(e.city.toUpperCase())}</span><i></i></button>`).join('');
-  $$('#tdots button').forEach(b => b.addEventListener('click', () => { const t = $('#top'), i = +b.dataset.i, H = innerHeight, span = t.offsetHeight - H, a = 1.3 * H; scrollTo({ top: t.offsetTop + a + (span - a) * (i / (TOUR.length - 1)), behavior: RM ? 'auto' : 'smooth' }); }));
-  function tourCard(i) {
-    const e = TOUR[i], s = ST[e.k], ms = ROWS.filter(r => { const h = W.home(r); return h.ex === e && (h.kind === 'exchange' || h.kind === 'hub'); }).slice(0, 5);
-    $('#tcard').innerHTML = `<div class="tcc"><div class="no">${String(i + 1).padStart(2, '0')} / 12 · ${esc(e.k)}</div><h3>${esc(e.city)}</h3><div class="xn">${esc(e.name)}</div>
-      <div class="tk2" id="tclk"></div><div class="tsl"><span class="pill ${pcls(s)}" id="tpl">${tag(s)}</span><span id="tnx"></span></div><div class="tlv mono" id="tlv"></div>
-      <div class="tml">${ms.length ? ms.map(r => `<a class="tmr" href="/app?m=${encodeURIComponent(r.coin)}" data-c="${esc(r.coin)}"><span class="mn">${M.logo(r.coin, r.sym)}<span>${esc(W.nameOf(r))}</span></span><span class="p">${M.px(MID[r.coin] || r.px)}</span><span class="c ${M.cls(r.ch)}">${M.pct(r.ch)}</span></a>`).join('') : `<div class="tnm">${ROWS.length ? 'No Hyperliquid market follows ' + esc(e.name) + ' yet. Its doors still open and close on this clock.' : 'Loading its markets…'}</div>`}</div></div>`;
-    if (!s.open && !s.lunch && s.bell) ms.forEach(r => { if (W.home(r).kind !== 'exchange') return; W.bellPath(r.coin, s.bell).then(v => { const el = $(`#tcard .tmr[data-c="${CSS.escape(r.coin)}"]`); if (v && el) { el.dataset.bell = v.px; tourTick(); } }).catch(() => { }); });
-    tourTick();
+  // ================= the altimeter =================
+  const CH = [['orb', '35,786 km', 'Orbit'], ['reg', '20,200 km', 'Three regions'], ['tour', '408 km', 'Twelve bells'], ['wall', '10 km', 'The clock wall'], ['dep', '1 km', 'Departures'], ['towns', '300 m', 'Home towns'],
+    ['sleep', '30 m', 'While they sleep'], ['tape', '0 m', 'Street level'], ['book', '1 market', 'One order book'], ['trade', '1 trade', 'Yours'], ['all', 'Every market', 'Back up to orbit'], ['notes', 'Log', 'Field notes']];
+  $('#altm').innerHTML = CH.map(([k, a, t]) => `<a href="#${k}" data-k="${k}" aria-label="${a}: ${t}"><i></i><span><b>${a}</b><em>${t}</em></span></a>`).join('');
+  $$('#altm a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const k = a.dataset.k, t = $('#top'), H = innerHeight;
+    if (k === 'orb') return goY(0); if (k === 'reg') return goY(t.offsetTop + MARK.A2 + 4); if (k === 'tour') return goY(t.offsetTop + MARK.C0 + 4); const s = $('#' + k); if (s) goY(s.offsetTop); }));
+  let ALK = '';
+  function rail() {
+    const H = innerHeight, t = $('#top'); let k;
+    if (scrollY < t.offsetTop + t.offsetHeight - H * .5) k = EYP || 'orb';
+    else { k = 'wall'; CH.slice(3).forEach(([kk]) => { const s = $('#' + kk); if (s && s.getBoundingClientRect().top < H * .45) k = kk; }); }
+    if (k === ALK) return; ALK = k; let past = true; $$('#altm a').forEach(a => { const on = a.dataset.k === k; a.classList.toggle('on', on); if (on) past = false; a.classList.toggle('past', past && !on); });
   }
-  function tourTick() { if (TI < 0) return; const e = TOUR[TI], p = W.parts(e.tz, NOW()), s = ST[e.k], c = $('#tclk'); if (!c) return;
-    c.innerHTML = `${two2(p.h)}:${two2(p.mi)}<small>:${two2(p.s)}</small>`; const pl = $('#tpl'); pl.textContent = tag(s); pl.className = 'pill ' + pcls(s); $('#tnx').textContent = s.until ? stLine(s) : '';
-    $$('#tcard .tmr').forEach(r => { const v = MID[r.dataset.c]; if (v) M.roll(r.querySelector('.p'), M.px(v)); const b = +r.dataset.bell; if (b > 0 && v) { const mv = v / b - 1, c = r.querySelector('.c'); c.className = 'c ' + M.cls(mv); c.innerHTML = `${M.pct(mv)}<small>since bell</small>`; } });
-    const ct = (CITYT[e.k] || []).filter(x => NOW() - x < 60000); CITYT[e.k] = ct; const lv = $('#tlv'); if (lv) lv.innerHTML = ROWS.some(r => W.home(r).ex === e) ? `<i></i>${ct.length} trade${ct.length === 1 ? '' : 's'} in ${esc(e.city)}'s markets in the last minute` : '';
-    $$('#tdots button').forEach((b, j) => b.classList.toggle('o', ST[TOUR[j].k].open)); }
-  const ease = u => u * u * (3 - 2 * u), lerp = (a, b, u) => a + (b - a) * u;
-  let PH = -1, PX = 0, PY = 0;
-  if (!RM && matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { if (scrollY > innerHeight) return; PX = e.clientX / innerWidth - .5; PY = e.clientY / innerHeight - .5; onScroll(); }, { passive: true });
-  function tourScroll() {
-    const t = $('#top'), H = innerHeight, Wd = innerWidth, span = t.offsetHeight - H, y = Math.max(0, -t.getBoundingClientRect().top), a = 1.3 * H;
-    // phase one: the hero holds, then hands its globe over to the tour
-    const u = ease(Math.max(0, Math.min(1, (y - .3 * H) / (a - .3 * H)))), g = { w: Wd, h: H }, f0 = heroFit(g), f1 = tourFit(g), st = $('.jst');
-    const pk = 1 - u; if (E) E.place(lerp(f0.cx, f1.cx, u) + PX * 16 * pk, lerp(f0.cy, f1.cy, u) + PY * 10 * pk, lerp(f0.R, f1.R, u));
-    const hc = $('#hc'); hc.style.opacity = Math.max(0, 1 - u * 1.8).toFixed(3); hc.style.transform = `translate(${(-PX * 10 * pk).toFixed(1)}px, ${(-70 * u - PY * 6 * pk).toFixed(1)}px)`; hc.style.visibility = u > .6 ? 'hidden' : 'visible';
-    const tu = Math.max(0, Math.min(1, (u - .55) / .45)); ['#tcw', '#tdots', '#tpr'].forEach(q => { $(q).style.opacity = tu.toFixed(3); }); st.classList.toggle('tour', tu > .5);
-    if (u <= 0) { if (PH !== 0) { PH = 0; if (E) { E.free(); E.spin(1.1); E.focus(null); } TI = -1; } return; }
-    if (PH !== 1) { PH = 1; if (E) E.spin(0); }
-    const p = Math.max(0, Math.min(1, (y - a) / (span - a))); $('#tbar').style.transform = `scaleX(${p})`;
-    const f = p * (TOUR.length - 1), i0 = Math.min(TOUR.length - 2, Math.floor(f)), fu = f - i0, k = fu < .3 ? 0 : fu > .7 ? 1 : (fu - .3) / .4, sm = k * k * (3 - 2 * k), e0 = TOUR[i0], e1 = TOUR[i0 + 1];
-    const dl = ((e1.lon - e0.lon + 540) % 360) - 180; if (TE) TE.aim(clampLat(e0.lat + (e1.lat - e0.lat) * sm), e0.lon + dl * sm);
-    const ci = y < a ? 0 : sm < .5 ? i0 : i0 + 1; if (ci !== TI) { TI = ci; tourCard(TI); if (TE) TE.focus(TOUR[TI].k); $$('#tdots button').forEach((b, j) => b.classList.toggle('on', j === TI)); }
-  }
-  setInterval(() => { if (!document.hidden) tourTick(); }, 1000);
-  // ---------------- 03 twenty-four hours: a pinned sideways scroll through your day
-  const LD = window.LAND, MINI = []; if (LD) LD.rows.forEach((hx, r) => { if (r % 2) return; const la = LD.lat0 - r * LD.step, n = LD.n[r]; for (let c = 0; c < n; c += 2) if ((c >> 2) < hx.length && parseInt(hx[c >> 2], 16) & (8 >> (c & 3))) { const lo = -180 + (c + .5) * 360 / n; MINI.push([la, lo, W.vec(la, lo)]); } });
-  function drawMini(cv, t) {
-    const dpr = Math.min(devicePixelRatio || 1, 1.5), w = cv.clientWidth || 268, h = cv.clientHeight || 120; cv.width = w * dpr; cv.height = h * dpr; const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const sv = W.sun(t), sc = Math.max(w / 360, h / 136), pj = (la, lo) => [(w - 360 * sc) / 2 + (lo + 180) * sc, h / 2 + (10 - la) * sc];
-    MINI.forEach(([la, lo, v]) => { const d = v[0] * sv.v[0] + v[1] * sv.v[1] + v[2] * sv.v[2], [px, py] = pj(la, lo); x.fillStyle = d > .05 ? 'rgba(126,160,230,.75)' : d > -.08 ? 'rgba(226,140,110,.6)' : 'rgba(84,98,134,.42)'; x.fillRect(px, py, 1.4, 1.4); });
-    EXO.forEach(e => { const [px, py] = pj(e.lat, e.lon), on = W.sessions(e, t, 1, 1).some(s => s.a <= t && t < s.b); x.fillStyle = on ? '#45e6a0' : 'rgba(233,238,246,.45)'; x.beginPath(); x.arc(px, py, on ? 2.8 : 1.8, 0, 7); x.fill(); });
-    const [sx, sy] = pj(sv.lat, sv.lon); x.fillStyle = '#ffd59a'; x.beginPath(); x.arc(sx, sy, 3.2, 0, 7); x.fill();
-  }
-  function hours24() {
-    const n = NOW(), d0 = new Date(n); d0.setHours(0, 0, 0, 0); const base = d0.getTime(), nowH = new Date(n).getHours(), C = [];
-    for (let h = 0; h < 24; h++) { const t = base + h * 3600e3 + 30 * 60e3, open = EXO.filter(e => W.sessions(e, t, 1, 1).some(s => s.a <= t && t < s.b));
-      const nm = ROWS.filter(r => { const hh = W.home(r); return hh.kind === 'exchange' && open.includes(hh.ex); }).length;
-      C.push(`<div class="hc3${h === nowH ? ' now' : ''}" data-t="${t}"><div class="hh"><b>${two2(h)}:00</b><span>${h === nowH ? 'NOW' : 'YOUR TIME'}</span></div><canvas></canvas>
-        <div class="ho"><b>${open.length}</b> of 12 exchanges open${ROWS.length ? ` · <b>${nm}</b> markets at home` : ''}</div><div class="hcs">${open.length ? open.map(e => `<i>${esc(e.city)}</i>`).join('') : '<em>Every exchange closed. Every market still trading.</em>'}</div></div>`); }
-    $('#htr').innerHTML = C.join(''); $$('#htr canvas').forEach(cv => drawMini(cv, +cv.parentElement.dataset.t));
-  }
-  function h24Scroll() { const s = $('#h24'), span = s.offsetHeight - innerHeight, p = Math.max(0, Math.min(1, -s.getBoundingClientRect().top / span)), tr = $('#htr'), max = Math.max(0, tr.scrollWidth - innerWidth);
-    tr.style.transform = `translate3d(${(-p * max).toFixed(1)}px,0,0)`; $('#hbar').style.transform = `scaleX(${p})`; }
-  // ---------------- the kinetic lines
-  function kinScroll() { const s = $('#kin'), span = s.offsetHeight - innerHeight, p = Math.max(0, Math.min(1, -s.getBoundingClientRect().top / span)), k = Math.min(4, Math.floor(p * 5.4));
+  setTimeout(() => $('#altm').classList.add('on'), 1200);
+
+  // ================= the kinetic lines =================
+  function kinScroll() { const s = $('#kin'), span = s.offsetHeight - innerHeight, p = clamp(-s.getBoundingClientRect().top / span), k = Math.min(4, Math.floor(p * 5.4));
     $$('#kin .kl').forEach((l, i) => { l.classList.toggle('on', i === k); l.classList.toggle('past', i < k); }); }
-  let sq2 = false; const onScroll = () => { if (sq2) return; sq2 = true; requestAnimationFrame(() => { sq2 = false; tourScroll(); h24Scroll(); kinScroll(); }); };
-  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); hours24(); onScroll();
-  // ---------------- boot
+
+  let sq = false; const onScroll = () => { if (sq) return; sq = true; requestAnimationFrame(() => { sq = false; descent(); kinScroll(); rail(); }); };
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
+  // ================= boot =================
   async function boot() {
-    if (!(await load())) { const msg = '<div class="empty">Can\'t reach Hyperliquid right now. Trying again in a few seconds…</div>'; $('#bb').innerHTML = msg; $('#tp').innerHTML = msg; cityCards(); setTimeout(boot, 8000); return; }
-    cityCards(); counts(); miniHeat(); funding(); hours24(); if (TI >= 0) tourCard(TI); feed(); bells(); mids(); setInterval(mids, 5000); setInterval(() => { bells(); }, 10 * 60e3); setInterval(async () => { if (document.hidden) return; if (await load()) { funding(); } }, 60000);
+    if (!(await load())) { const msg = '<div class="empty">Can\'t reach Hyperliquid right now. Trying again in a few seconds…</div>'; $('#bb').innerHTML = msg; $('#tp').innerHTML = msg; $('#obi').innerHTML = msg; setTimeout(boot, 8000); return; }
+    orbit(); counts(); miniHeat(); if (RI >= 0) regionCard(RI); if (TI >= 0) tourCard(TI); feed(); bells(); mids(); board(); TWN.build(); bookTabs();
+    setInterval(mids, 5000); setInterval(() => { bells(); }, 10 * 60e3);
+    setInterval(async () => { if (document.hidden) return; if (await load()) { orbit(); bookTabs(); } }, 60000);
   }
   boot();
 })();

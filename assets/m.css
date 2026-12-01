@@ -116,7 +116,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .end .row { display: flex; gap: 12px; justify-content: center; margin-top: 34px; flex-wrap: wrap; }
 .fine { color: var(--di); font-size: 12.5px; margin-top: 46px; }
 
-@media (max-width: 1180px) { .links { display: none; } .menu { display: flex; } .nav { grid-template-columns: 1fr auto; } }
+@media (max-width: 1260px) { .links { display: none; } .menu { display: flex; } .nav { grid-template-columns: 1fr auto; } }
 @media (max-width: 900px) {
   .nav { padding: 0 16px; gap: 10px; }
   .sec { padding: 84px 0; } .grid2 { grid-template-columns: 1fr; gap: 26px; }

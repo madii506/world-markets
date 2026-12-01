@@ -165,7 +165,7 @@ const M = (() => {
   // nav, the same on every page
   function nav() {
     const page = document.body.dataset.page || 'home';
-    const L = [['app', '/app', 'Terminal'], ['cities', '/cities', 'Cities'], ['night', '/night', 'Night shift'], ['clock', '/clock', 'Clock'], ['heat', '/heat', 'Heatmap'], ['markets', '/markets', 'Markets'], ['traders', '/traders', 'Traders'], ['docs', '/docs', 'Docs']];
+    const L = [['app', '/app', 'Terminal'], ['earth', '/earth', 'Earth'], ['cities', '/cities', 'Cities'], ['night', '/night', 'Night shift'], ['clock', '/clock', 'Clock'], ['heat', '/heat', 'Heatmap'], ['markets', '/markets', 'Markets'], ['traders', '/traders', 'Traders'], ['docs', '/docs', 'Docs']];
     const h = document.createElement('header'); h.className = 'nav';
     h.innerHTML = `<a class="brand" href="/" aria-label="world home">${mark(26)}world</a>
       <nav class="links">${L.map(([k, href, t]) => `<a href="${href}" class="${k === page ? 'on' : ''}">${t}</a>`).join('')}</nav>
@@ -175,7 +175,7 @@ const M = (() => {
     const mb = h.querySelector('.menu'); mb.addEventListener('click', () => { const o = h.classList.toggle('mopen'); mb.setAttribute('aria-expanded', o); });
     const shut = () => { h.classList.remove('mopen'); mb.setAttribute('aria-expanded', false); };
     document.addEventListener('click', e => { if (h.classList.contains('mopen') && !h.contains(e.target)) shut(); }); addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
-    const onScroll = () => h.classList.toggle('solid', scrollY > 30 || page !== 'home'); onScroll(); addEventListener('scroll', onScroll, { passive: true });
+    const onScroll = () => h.classList.toggle('solid', scrollY > 30 || (page !== 'home' && page !== 'earth')); onScroll(); addEventListener('scroll', onScroll, { passive: true });
   }
   // connect: world only reads an address (from a browser wallet, or pasted) to show that account's Hyperliquid positions.
   // It never asks a wallet to sign or send anything.
