@@ -18,9 +18,11 @@
     // night shading of your own day (where the sun is down for you is unknown; we shade 18:00-06:00 lightly)
     EXO.forEach((e, i) => { const r = R0 - i * GAP; h += `<circle class="ring" cx="${C}" cy="${C}" r="${r}" stroke-width="${RW}"/>`;
       const ss = W.sessions(e, n, 1, 1).filter(s => s.b > a && s.a < b);
+      // one label per exchange, on its longest arc (lunch splits some days in two)
+      const span = s => { const a0 = ang(Math.max(s.a, a)), a1 = Math.min(s.b, b) >= b ? 359.9 : ang(Math.min(s.b, b)); return (a1 - a0 + 360) % 360; }, best = ss.reduce((m, s) => (!m || span(s) > span(m)) ? s : m, null);
       ss.forEach(s => { const s0 = Math.max(s.a, a), s1 = Math.min(s.b, b), on = s.a <= n && n < s.b, past = s.b <= n, a0 = ang(s0), a1 = s1 >= b ? 359.9 : ang(s1);
         h += `<g data-k="${e.k}"><path class="arc" d="${arc(a0, a1, r)}" stroke="${on ? '#45e6a0' : past ? 'rgba(69,230,160,.28)' : 'rgba(127,163,255,.55)'}" stroke-width="${RW}"/>`;
-        const mid = (a0 + ((a1 - a0 + 360) % 360) / 2), [lx, ly] = pt(mid, r); if (((a1 - a0 + 360) % 360) > 18) h += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="8" font-weight="600" fill="${on ? '#04140c' : '#e9eef6'}" style="pointer-events:none">${AB[e.k]}</text>`; h += '</g>'; }); });
+        const mid = (a0 + ((a1 - a0 + 360) % 360) / 2), [lx, ly] = pt(mid, r); if (s === best && ((a1 - a0 + 360) % 360) > 18) h += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="8" font-weight="600" fill="${on ? '#04140c' : '#e9eef6'}" style="pointer-events:none">${AB[e.k]}</text>`; h += '</g>'; }); });
     const ha = ang(n), [hx, hy] = pt(ha, R0 + 10), [ix, iy] = pt(ha, 70);
     h += `<line x1="${ix}" y1="${iy}" x2="${hx}" y2="${hy}" stroke="#ffd59a" stroke-width="2"/><circle cx="${hx}" cy="${hy}" r="5" fill="#ffd59a"/>`;
     const open = EXO.filter(e => W.state(e, n).open).length, d = new Date(n);

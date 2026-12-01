@@ -140,7 +140,10 @@ void main(){vec2 f=gl_FragCoord.xy;vec2 p=(f-uC)/uR;float r=length(p);
     pulse(v, k, side, lab) { if (RM || SP.length > 70) return; SP.push({ v, k, c: side === 'B' ? '69,230,160' : '255,107,120', t0: performance.now(), d: 1500 + 900 * k, lab }); },
     meteor(k, side) { if (RM || MT.length > 18) return; const a = (200 + Math.random() * 40) * rad, sp = (260 + 300 * k);
       MT.push({ x: g.w * (.15 + Math.random() * .85), y: g.h * Math.random() * .4, vx: Math.cos(a) * sp, vy: -Math.sin(a) * sp * .5 + sp * .35, w: 1 + 1.6 * k, d: 900 + 600 * k, t0: performance.now(), c: side === 'B' ? 'rgba(180,255,220,A)' : 'rgba(255,190,200,A)' }); },
-    project: v => project(v), view: () => ({ lat: lat0, lon: lon0 }), set(la, lo) { lat0 = la; lon0 = lo; }, aim(la, lo) { TG = { lat: la, lon: lo }; }, free() { TG = null; }, focus(k) { if (k && FK && k !== FK && window.W) ARC = { a: W.BYK[FK].v, b: W.BYK[k].v, t0: performance.now() }; FK = k; }, spin(v) { O.spin = v; }, place(cx, cy, R) { F = { cx, cy, R }; }, labels(v) { O.labels = v; }, refit() { size(); }, vec,
+    project: v => project(v), view: () => ({ lat: lat0, lon: lon0 }),
+    // the point on the planet under a screen position (a unit vector), or null off the disc
+    unproject(sx, sy) { const a = (sx - F.cx) / F.R, b = -(sy - F.cy) / F.R, q = a * a + b * b; if (q > 1) return null; const c = Math.sqrt(1 - q);
+      return [a * ax.X[0] + b * ax.Y[0] + c * ax.Z[0], a * ax.X[1] + b * ax.Y[1] + c * ax.Z[1], a * ax.X[2] + b * ax.Y[2] + c * ax.Z[2]]; }, set(la, lo) { lat0 = la; lon0 = lo; }, aim(la, lo) { TG = { lat: la, lon: lo }; }, free() { TG = null; }, focus(k) { if (k && FK && k !== FK && window.W) ARC = { a: W.BYK[FK].v, b: W.BYK[k].v, t0: performance.now() }; FK = k; }, spin(v) { O.spin = v; }, place(cx, cy, R) { F = { cx, cy, R }; }, labels(v) { O.labels = v; }, refit() { size(); }, vec,
     stop() { alive = false; io.disconnect(); }
   };
 };

@@ -396,10 +396,18 @@
 .altm a span b { font-weight: 600; color: #ffd59a; }
 .altm a:hover span { opacity: 1; transform: none; color: var(--tx); }
 .altm a.on i { width: 24px; background: #ffd59a; } .altm a.past i { background: var(--mu); }
-.altm a.on span { opacity: 1; transform: none; color: rgba(233,238,246,.7); }
 .altm a.on span { padding-right: 8px; }
-.altm a span em { font-style: normal; }
-.altm:not(:hover) a.on span em { display: none; }
+/* where the money trades */
+.mny { margin-top: 40px; display: grid; gap: 8px; }
+.mr { display: grid; grid-template-columns: minmax(170px, .85fr) minmax(0, 2.6fr) 62px; gap: 16px; align-items: center; }
+.ml b { display: block; font-size: 15px; font-weight: 650; } .ml small { display: block; margin-top: 3px; color: var(--mu); font: 500 11.5px var(--mono); }
+.mb { position: relative; height: 34px; border-radius: 10px; background: rgba(11,17,30,.6); overflow: hidden; border: 1px solid var(--line); }
+.mb i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 9px; background: linear-gradient(90deg, rgba(69,230,160,.2), rgba(69,230,160,.66)); transition: width 1.3s cubic-bezier(.2,.8,.2,1) var(--d, 0ms); }
+.mny.in .mb i { width: var(--w); }
+.mr.sh .mb i { background: repeating-linear-gradient(135deg, rgba(127,163,255,.6) 0 6px, rgba(127,163,255,.24) 6px 12px); }
+.mb span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 12.5px; color: var(--tx); text-shadow: 0 1px 6px rgba(4,6,13,.9); }
+.mp { text-align: right; color: var(--mu); font-size: 13px; }
+@media (max-width: 640px) { .mr { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; } .mb { grid-column: 1 / -1; grid-row: 2; } .mp { grid-column: 2; grid-row: 1; } }
 @media (max-width: 1399px) { .altm { display: none; } }
 
 /* ================= phones and small screens ================= */

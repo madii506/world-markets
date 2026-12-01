@@ -23,7 +23,7 @@
   const orbFit = g => mob() ? { cx: g.w / 2, cy: g.h * .5, R: Math.min(g.w * .31, g.h * .2) } : { cx: g.w / 2, cy: g.h * .64, R: Math.min(g.w, g.h) * .2 };
   const regFit = g => mob() ? { cx: g.w / 2, cy: g.h * .29, R: Math.min(g.w * .5, g.h * .25) } : { cx: g.w * .64, cy: g.h * .53, R: Math.min(g.w * .31, g.h * .43) };
   const tourFit = g => mob() ? { cx: g.w / 2, cy: g.h * .3, R: Math.min(g.w * .56, g.h * .27) } : { cx: g.w * .64, cy: g.h * .52, R: Math.min(g.w * .3, g.h * .41) };
-  const E = Earth($('#earth'), $('#earthFx'), { lat: 18, lon: sun0.lon + 120, spin: 1.1, fit: orbFit });
+  const E = Earth($('#earth'), $('#earthFx'), { lat: 18, lon: sun0.lon + 120, spin: 1.1, clouds: true, aurora: true, fit: orbFit });
   if (!E) $('#top').classList.add('nogl');
   const REG = [
     { name: 'The Americas', ex: ['NYSE', 'TSX', 'B3'], lat: 12, lon: -68 },
@@ -74,7 +74,7 @@
     $$('#tdots button').forEach((b, j) => b.classList.toggle('o', ST[TOUR[j].k].open)); }
   setInterval(() => { if (document.hidden) return; tourTick(); if (RI >= 0 && $('#dst').classList.contains('reg')) regionTick(); }, 1000);
   // the scroll that drives it all
-  const EYE = { orb: ['35,786 km', 'Orbit'], reg: ['20,200 km', 'Three regions'], tour: ['408 km', 'Twelve bells'] };
+  const EYE = { orb: 'The whole planet', reg: 'Three regions', tour: 'Twelve cities' };
   let PH = '', EYP = '', PX = 0, PY = 0, MARK = { A2: 0, B1: 0, C0: 0, span: 1 };
   if (!RM && matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { if (scrollY > innerHeight * .4) return; PX = e.clientX / innerWidth - .5; PY = e.clientY / innerHeight - .5; onScroll(); }, { passive: true });
   function tourAt(p, tu) {
@@ -104,7 +104,7 @@
     }
     const pk = y < A1 ? 1 : 0; if (E) E.place(f.cx + PX * 16 * pk, f.cy + PY * 10 * pk, f.R);
     dst.classList.toggle('reg', ph === 'reg'); dst.classList.toggle('tour', ph === 'tour');
-    if (ph !== EYP) { EYP = ph; $('#dsA').textContent = EYE[ph][0]; $('#dsT').textContent = EYE[ph][1]; }
+    if (ph !== EYP) { EYP = ph; $('#dsT').textContent = EYE[ph]; }
     if (!mob()) ort.style.top = fo.cy + 'px';
   }
   const goY = y => scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' });
@@ -150,7 +150,7 @@
       const steps = 2 + ((i * 7 + delay) % 3); let k = 0;
       setTimeout(function go() { tl.classList.remove('f'); void tl.offsetWidth; tl.classList.add('f'); tl.textContent = k < steps ? FL[(Math.random() * FL.length) | 0] : ch; if (k++ < steps) setTimeout(go, 64); }, delay + i * 16); });
   }
-  function boardBuild() { const m = mob(); FBM = m; const w = m ? [9, 6, 6] : [5, 12, 5, 7, 7, 3], hd = m ? ['City', 'Bell', 'In'] : ['Your time', 'City', 'Exch', 'Bell', 'In', 'Mkts'];
+  function boardBuild() { const m = mob(); FBM = m; const w = m ? [9, 6, 6] : [5, 12, 5, 7, 7, 3], hd = m ? ['City', 'Bell', 'In'] : ['Your time', 'City', 'Exch', 'Bell', 'In', 'Markets'];
     $('#fb').innerHTML = `<div class="fbh mono" role="row">${hd.map((h, i) => `<span role="columnheader" style="--w:${w[i]}">${h}</span>`).join('')}</div>` + Array.from({ length: 8 }, () => `<div class="fbr" role="row">${w.map((n, i) => `<span class="fl2${i === (m ? 1 : 3) ? ' bl' : ''}" role="cell" data-w="${n}" style="--w:${n}"></span>`).join('')}</div>`).join(''); }
   function board() { if (FBM !== mob()) boardBuild(); const n = NOW(), ev = bellEvents(), rows = $$('#fb .fbr'), m = mob();
     ev.forEach((x, r) => { const row = rows[r]; if (!row) return; const d = new Date(x.t), cnt = ROWS.filter(q => W.home(q).ex === x.e).length, city = m ? (SHORT[x.e.city] || x.e.city) : x.e.city;
@@ -165,13 +165,13 @@
     let w = 0, h = 0, dpr = 1, sc = 1, ox = 0, oy = 0, nodes = [], labels = [], CB = [], vis = false, t0 = 0, hov = null, land = null, landAt = 0; const BYC = {};
     const pj = (la, lo) => [ox + (lo - LON0) * sc, oy + (LAT0 - la) * sc], dots = [];
     if (L) L.rows.forEach((hx, r) => { const la = L.lat0 - r * L.step; if (r % 2) return; const n = L.n[r]; for (let c = 0; c < n; c += 2) if ((c >> 2) < hx.length && parseInt(hx[c >> 2], 16) & (8 >> (c & 3))) { const lo = -180 + (c + .5) * 360 / n; if (lo >= LON0 && la <= LAT0 && la >= LAT1) dots.push([la, lo, W.vec(la, lo)]); } });
-    const ANCH = { crypto: { lat: 4, lon: -146, label: 'EVERYWHERE · CRYPTO' }, private: { lat: 31, lon: -44, label: 'PRE-IPO' } };
+    const ANCH = { crypto: { lat: 4, lon: -146, label: 'EVERYWHERE · CRYPTO' } };
     function size() { const r = box.getBoundingClientRect(); if (!r.width) return; dpr = Math.min(devicePixelRatio || 1, 2); h = r.height; w = mob() ? Math.max(r.width, h * 2.8) : r.width; cv.style.width = w + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       sc = Math.min(w / (LON1 - LON0), h / (LAT0 - LAT1)); ox = (w - (LON1 - LON0) * sc) / 2; oy = (h - (LAT0 - LAT1) * sc) / 2; land = null; layout();
       if (mob()) box.scrollLeft = Math.max(0, pj(0, 10)[0] - r.width / 2); }
     function layout() {
       if (!ROWS.length || !w) return; const mx = Math.max(...ROWS.map(r => r.vol || 0), 1), k = Math.max(.62, Math.min(1.25, sc / 3.6)), G = new Map();
-      const all = ROWS.map(r => { const hm = W.home(r), key = hm.ex ? hm.ex.k : hm.kind === 'private' ? 'private' : 'crypto', an = hm.ex ? { lat: hm.ex.lat, lon: hm.ex.lon } : ANCH[key];
+      const all = ROWS.filter(r => W.home(r).kind !== 'private').map(r => { const hm = W.home(r), key = hm.ex ? hm.ex.k : 'crypto', an = hm.ex ? { lat: hm.ex.lat, lon: hm.ex.lon } : ANCH[key];
         return { r, key, ax: pj(an.lat, an.lon)[0], ay: pj(an.lat, an.lon)[1], rad: (2 + 8.6 * Math.pow((r.vol || 0) / mx, .32)) * k }; }).sort((a, b) => b.rad - a.rad);
       const cell = 16, grid = new Map(), gk = (i, j) => i * 100003 + j, put = q => { const kk = gk(Math.floor(q.x / cell), Math.floor(q.y / cell)); let b = grid.get(kk); if (!b) grid.set(kk, b = []); b.push(q); };
       const fits = (px, py, rr) => { const m2 = rr + 12, i0 = Math.floor((px - m2) / cell), i1 = Math.floor((px + m2) / cell), j0 = Math.floor((py - m2) / cell), j1 = Math.floor((py + m2) / cell);
@@ -181,7 +181,7 @@
       nodes = all; labels = []; CB = [...G.values()].map(g => [Math.min(...g.map(q => q.x - q.rad)), Math.min(...g.map(q => q.y - q.rad)), Math.max(...g.map(q => q.x + q.rad)), Math.max(...g.map(q => q.y + q.rad))]);
       W.EX.forEach(e => { const g = G.get(e.k), [px, py] = pj(e.lat, e.lon); const top = g ? Math.min(...g.map(q => q.y - q.rad)) : py; labels.push({ x: px, y: top - 8, t: e.city.toUpperCase(), n: g ? g.length : 0, e }); });
       Object.entries(ANCH).forEach(([key, a]) => { const g = G.get(key); if (!g) return; const [px] = pj(a.lat, a.lon), top = Math.min(...g.map(q => q.y - q.rad)); labels.push({ x: px, y: top - 8, t: a.label, n: g.length }); });
-      const nn = $('#twn'); if (nn) nn.textContent = `${ROWS.length} markets on ${new Set(nodes.map(q => q.key)).size} home towns`;
+      const pre = ROWS.filter(r => W.home(r).kind === 'private').length, nn = $('#twn'); if (nn) nn.textContent = `${nodes.length} markets on ${new Set(nodes.map(q => q.key)).size} home towns${pre ? ` · ${pre} pre-IPO with no exchange yet` : ''}`;
     }
     function landDraw() { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const lx = c.getContext('2d'); lx.setTransform(dpr, 0, 0, dpr, 0, 0); const sv = W.sun(), r0 = Math.max(1.1, sc * .55);
       dots.forEach(([la, lo, v]) => { const d = v[0] * sv.v[0] + v[1] * sv.v[1] + v[2] * sv.v[2], [px, py] = pj(la, lo); lx.fillStyle = d > .05 ? 'rgba(118,150,215,.55)' : d > -.08 ? 'rgba(214,140,112,.48)' : 'rgba(92,108,148,.42)'; lx.fillRect(px - r0 / 2, py - r0 / 2, r0, r0); });
@@ -206,7 +206,7 @@
     const pick = e => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = null, bd = 1e9; for (const q of nodes) { const d = Math.hypot(q.x - mx, q.y - my) - q.rad; if (d < 4 && d < bd) { bd = d; best = q; } } return best; };
     cv.addEventListener('pointermove', e => { const q = pick(e); hov = q; cv.style.cursor = q ? 'pointer' : 'default'; if (!q) { tip.hidden = true; return; }
       const r = q.r, hm = W.home(r), br = box.getBoundingClientRect(), v = MID[r.coin] || r.px;
-      tip.innerHTML = `<div class="tth">${M.logo(r.coin, r.sym)}<b>${esc(W.nameOf(r))}</b></div><div class="ttc mono">${hm.ex ? esc(hm.ex.city) + ' · ' + tag(ST[hm.ex.k]).toLowerCase() : hm.kind === 'crypto' ? 'Everywhere · always open' : 'Pre-IPO · always open'}</div><div class="ttr mono"><span>${M.px(v)}</span><em class="${M.cls(r.ch)}">${M.pct(r.ch)}</em></div><div class="ttv mono">${M.usd(r.vol)} traded in 24h</div>`;
+      tip.innerHTML = `<div class="tth">${M.logo(r.coin, r.sym)}<b>${esc(W.nameOf(r))}</b></div><div class="ttc mono">${hm.ex ? esc(hm.ex.city) + ' · ' + tag(ST[hm.ex.k]).toLowerCase() : 'Everywhere · always open'}</div><div class="ttr mono"><span>${M.px(v)}</span><em class="${M.cls(r.ch)}">${M.pct(r.ch)}</em></div><div class="ttv mono">${M.usd(r.vol)} traded in 24h</div>`;
       tip.hidden = false; const tx = e.clientX - br.left + 14, ty = e.clientY - br.top + 14; tip.style.left = Math.min(tx, br.width - 220) + 'px'; tip.style.top = Math.min(ty, br.height - 110) + 'px'; });
     cv.addEventListener('pointerleave', () => { hov = null; tip.hidden = true; });
     cv.addEventListener('click', e => { const q = pick(e); if (q) location.href = '/app?m=' + encodeURIComponent(q.r.coin); });
@@ -391,10 +391,19 @@
   }
   let mhr; addEventListener('resize', () => { clearTimeout(mhr); mhr = setTimeout(miniHeat, 200); });
 
+  // ================= where the money trades: the last 24 hours by home town =================
+  function money() {
+    const box = $('#mny'); if (!box || !ROWS.length) return; const G = new Map(), add = (k, label, ex, v) => { const g = G.get(k) || { k, label, ex, v: 0, n: 0 }; g.v += v; g.n++; G.set(k, g); };
+    ROWS.forEach(r => { const h = W.home(r), v = r.vol || 0; if (h.ex) add(h.ex.k, h.ex.city, h.ex, v); else if (h.kind === 'private') add('pre', 'Pre-IPO', null, v); else add('every', 'Everywhere', null, v); });
+    const L = [...G.values()].filter(g => g.v > 0).sort((a, b) => b.v - a.v), tot = L.reduce((a, g) => a + g.v, 0) || 1, mx = L.length ? L[0].v : 1, n = NOW();
+    box.innerHTML = L.map((g, i) => { const s = g.ex ? ST[g.ex.k] : null, shut = !!(s && !s.open && !s.lunch), p = g.ex ? W.parts(g.ex.tz, n) : null;
+      return `<div class="mr${shut ? ' sh' : ''}" style="--w:${Math.max(1.5, Math.sqrt(g.v / mx) * 100).toFixed(1)}%;--d:${Math.min(i, 12) * 70}ms"><div class="ml"><b>${esc(g.label)}</b><small>${g.ex ? `${two2(p.h)}:${two2(p.mi)} · ${tag(s).toLowerCase()}` : g.k === 'every' ? 'crypto · always open' : 'no exchange yet'} · ${g.n} market${g.n === 1 ? '' : 's'}</small></div>
+        <div class="mb"><i></i><span class="mono">${M.usd(g.v)}</span></div><div class="mp mono">${(g.v / tot * 100).toFixed(1)}%</div></div>`; }).join('');
+  }
   // ================= the altimeter =================
-  const CH = [['orb', '35,786 km', 'Orbit'], ['reg', '20,200 km', 'Three regions'], ['tour', '408 km', 'Twelve bells'], ['wall', '10 km', 'The clock wall'], ['dep', '1 km', 'Departures'], ['towns', '300 m', 'Home towns'],
-    ['sleep', '30 m', 'While they sleep'], ['tape', '0 m', 'Street level'], ['book', '1 market', 'One order book'], ['trade', '1 trade', 'Yours'], ['all', 'Every market', 'Back up to orbit'], ['notes', 'Log', 'Field notes']];
-  $('#altm').innerHTML = CH.map(([k, a, t]) => `<a href="#${k}" data-k="${k}" aria-label="${a}: ${t}"><i></i><span><b>${a}</b><em>${t}</em></span></a>`).join('');
+  const CH = [['orb', 'The whole planet'], ['reg', 'Three regions'], ['tour', 'Twelve cities'], ['wall', 'The clock wall'], ['dep', 'Next bells'], ['towns', 'Home towns'], ['money', 'Where the money trades'],
+    ['sleep', 'Since the bell'], ['tape', 'The tape'], ['book', 'One order book'], ['trade', 'Your trade'], ['all', 'Every market'], ['notes', 'Field notes']];
+  $('#altm').innerHTML = CH.map(([k, t]) => `<a href="#${k}" data-k="${k}" aria-label="${t}"><i></i><span><b>${t}</b></span></a>`).join('');
   $$('#altm a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const k = a.dataset.k, t = $('#top'), H = innerHeight;
     if (k === 'orb') return goY(0); if (k === 'reg') return goY(t.offsetTop + MARK.A2 + 4); if (k === 'tour') return goY(t.offsetTop + MARK.C0 + 4); const s = $('#' + k); if (s) goY(s.offsetTop); }));
   let ALK = '';
@@ -415,9 +424,9 @@
   // ================= boot =================
   async function boot() {
     if (!(await load())) { const msg = '<div class="empty">Can\'t reach Hyperliquid right now. Trying again in a few seconds…</div>'; $('#bb').innerHTML = msg; $('#tp').innerHTML = msg; $('#obi').innerHTML = msg; setTimeout(boot, 8000); return; }
-    orbit(); counts(); miniHeat(); if (RI >= 0) regionCard(RI); if (TI >= 0) tourCard(TI); feed(); bells(); mids(); board(); TWN.build(); bookTabs();
+    orbit(); counts(); miniHeat(); money(); if (RI >= 0) regionCard(RI); if (TI >= 0) tourCard(TI); feed(); bells(); mids(); board(); TWN.build(); bookTabs();
     setInterval(mids, 5000); setInterval(() => { bells(); }, 10 * 60e3);
-    setInterval(async () => { if (document.hidden) return; if (await load()) { orbit(); bookTabs(); } }, 60000);
+    setInterval(async () => { if (document.hidden) return; if (await load()) { orbit(); bookTabs(); money(); } }, 60000);
   }
   boot();
 })();
