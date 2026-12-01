@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>world · Night shift</title>
+<meta name="description" content="What every stock and index did on Hyperliquid while its home exchange was closed, ranked live: the move since the closing bell, and since the opening bell for the cities that are open.">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=1"><link rel="icon" href="/favicon.ico?v=1" sizes="any"><link rel="apple-touch-icon" href="/fav-180.png?v=1">
+<meta property="og:title" content="world · Night shift"><meta property="og:image" content="https://world-markets.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/m.css?v=1">
+<link rel="stylesheet" href="/assets/w.css?v=1">
+<style>
+.swarm { position: relative; height: 300px; margin-top: 18px; border: 1px solid var(--line); border-radius: 20px; background: radial-gradient(ellipse at 50% 120%, rgba(34,52,92,.35), transparent 60%), #050810; overflow: hidden; }
+.swarm .s0 { position: absolute; left: 50%; top: 18px; bottom: 34px; width: 1px; background: var(--line2); }
+.swarm .sax { position: absolute; left: 18px; right: 18px; bottom: 10px; display: flex; justify-content: space-between; font-size: 11px; color: var(--di); }
+.swarm a { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; transition: transform 1.3s cubic-bezier(.2,.8,.2,1), box-shadow .2s; z-index: 1; }
+.swarm a .ic { width: 34px; height: 34px; box-shadow: 0 0 0 2px var(--up); } .swarm a.dn .ic { box-shadow: 0 0 0 2px var(--dn); }
+.swarm a:hover { z-index: 5; } .swarm a:hover .ic { box-shadow: 0 0 0 3px #ffd59a; }
+.swarm a em { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); white-space: nowrap; font: 600 11px var(--mono); font-style: normal; padding: 4px 7px; border-radius: 7px; background: rgba(11,17,30,.95); border: 1px solid var(--line2); opacity: 0; pointer-events: none; transition: opacity .15s; }
+.swarm a:hover em { opacity: 1; }
+</style>
+</head>
+<body data-page="night">
+<main class="pg">
+  <header class="ph"><div class="wrap">
+    <div class="eyebrow rv"><b>Night shift</b><i class="eln"></i><span id="nwhen">—</span></div>
+    <h1 class="rv d1">The bell rang. <span>The market kept going.</span></h1>
+    <p class="lede rv d2" id="nlede">Every stock and index on Hyperliquid follows an exchange that closes at night and on weekends. This is what each one did since its home exchange rang the closing bell, ranked live.</p>
+  </div></header>
+  <div class="wrap"><div class="sum rv d2" id="sum">
+    <div><span>Trading after hours</span><b id="sN">—</b><small id="sN2">markets whose exchange is closed</small></div>
+    <div><span>Biggest move since the bell</span><b id="sB">—</b><small id="sB2">—</small></div>
+    <div><span>Up or down since the bell</span><b id="sU">—</b><small id="sU2">—</small></div>
+    <div><span>Next opening bell</span><b id="sX">—</b><small id="sX2">—</small></div>
+  </div>
+  <div class="swarm rv d3" id="swarm" aria-label="Every closed market placed by its move since the bell"><div class="sax mono"><span id="sxL">−</span><span>0</span><span id="sxR">+</span></div><i class="s0"></i></div>
+  <div class="tools"><div class="fc" id="fc"></div><div class="seg" id="sort"><button type="button" class="on" data-s="abs">Biggest move</button><button type="button" data-s="up">Up most</button><button type="button" data-s="dn">Down most</button><button type="button" data-s="vol">Most traded</button></div></div>
+  <div class="nh"><span>Market</span><span>Closed</span><span>At the bell → now</span><span>Move since the bell</span><span>Since the bell</span></div>
+  <div class="nb" id="nb"><div class="empty">Finding every closed market and its bell price…</div></div></div>
+  <section class="blk" id="day"><div class="wrap">
+    <div class="eyebrow"><b>☀</b><i class="eln"></i>Day shift</div>
+    <h2>Open right now. <span>Since the opening bell.</span></h2>
+    <p class="lede">For the cities whose exchanges are open, the same count runs from the opening bell instead.</p>
+    <div class="nb" id="db"><div class="empty">Loading…</div></div>
+  </div></section>
+</main>
+<script src="/assets/m.js?v=1"></script>
+<script src="/assets/sky.js?v=1"></script>
+<script src="/assets/w.js?v=1"></script>
+<script src="/assets/night.js?v=1"></script>
+</body>
+</html>

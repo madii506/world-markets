@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>world · Clock</title>
+<meta name="description" content="The world market clock: every exchange's hours on one 24-hour dial in your own time, and a live countdown to every opening and closing bell.">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=1"><link rel="icon" href="/favicon.ico?v=1" sizes="any"><link rel="apple-touch-icon" href="/fav-180.png?v=1">
+<meta property="og:title" content="world · Clock"><meta property="og:image" content="https://world-markets.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/m.css?v=1">
+<link rel="stylesheet" href="/assets/w.css?v=1">
+<style>
+.ck { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.dial { position: relative; border: 1px solid var(--line); border-radius: 22px; background: radial-gradient(circle at 50% 45%, #0b1222, #04070e 70%); padding: 18px; }
+.dial svg { display: block; width: 100%; height: auto; }
+.dial .arc { fill: none; stroke-linecap: round; transition: stroke .3s, opacity .3s; }
+.dial .ring { fill: none; stroke: rgba(38,49,74,.55); }
+.dial text { font-family: var(--mono); }
+.dial .hl .arc { stroke-width: 13 !important; }
+.nxt { border: 1px solid var(--line); border-radius: 18px; background: var(--s1); overflow: hidden; }
+.nxt h3 { font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mu); padding: 16px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+.ev { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 18px; border-bottom: 1px solid rgba(27,36,56,.55); transition: background .2s; }
+.ev:last-child { border-bottom: 0; } .ev:hover { background: var(--s2); }
+.ev .cd { font: 600 15px/1 var(--mono); font-variant-numeric: tabular-nums; } .ev.soon .cd { color: var(--warm); }
+.ev .wh b { display: block; font-size: 14.5px; } .ev .wh small { display: block; font: 500 11.5px var(--mono); color: var(--mu); margin-top: 3px; }
+.ev .ty { font: 600 10px/1 var(--mono); letter-spacing: .06em; padding: 5px 8px; border-radius: 999px; background: var(--s3); color: var(--mu); }
+.ev .ty.op { background: rgba(69,230,160,.16); color: var(--up); } .ev .ty.cl { background: rgba(255,107,120,.14); color: var(--dn); } .ev .ty.lu { background: rgba(255,176,102,.16); color: var(--warm); }
+.yd { margin-top: 16px; }
+.big2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.big2 div { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--s1); }
+.big2 span { display: block; font-size: 12.5px; color: var(--mu); } .big2 b { display: block; margin-top: 12px; font: 500 clamp(26px, 3vw, 40px)/1 var(--mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .big2 small { display: block; margin-top: 8px; font: 500 11.5px var(--mono); color: var(--mu); }
+@media (max-width: 960px) { .ck { grid-template-columns: minmax(0, 1fr); } .big2 { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body data-page="clock">
+<main class="pg">
+  <header class="ph"><div class="wrap">
+    <div class="eyebrow rv"><b>Clock</b><i class="eln"></i><span id="tz">your time</span></div>
+    <h1 class="rv d1">Every bell on Earth. <span>In your time.</span></h1>
+    <p class="lede rv d2">Twelve exchanges on one 24-hour dial, turned to your clock. Green arcs are open hours; the hand is now. Below, a live countdown to every opening and closing bell.</p>
+  </div></header>
+  <div class="wrap ck">
+    <div class="dial rv d1"><svg id="dial" viewBox="0 0 600 600" role="img" aria-label="24-hour dial of exchange hours in your time"></svg></div>
+    <div class="nxt rv d2"><h3><span>Next bells</span><span id="nn" class="mono"></span></h3><div id="ev"></div></div>
+  </div>
+  <section class="blk"><div class="wrap">
+    <div class="eyebrow"><b>⏱</b><i class="eln"></i>The week</div>
+    <h2>Markets close for the weekend. <span>world doesn't.</span></h2>
+    <div class="big2" style="margin-top:28px"><div><span>Until the week's last closing bell</span><b id="w1">—</b><small id="w1b">New York, Friday 16:00</small></div><div><span>Until the first bell of the new week</span><b id="w2">—</b><small id="w2b">Sydney, Monday 10:00</small></div><div><span>Your time now</span><b id="w3">—</b><small id="w3b">—</small></div></div>
+  </div></section>
+  <section class="blk"><div class="wrap">
+    <div class="eyebrow"><b>☰</b><i class="eln"></i>Your day</div>
+    <h2>Every session, <span>converted for you.</span></h2>
+    <div class="wt yd" id="yd"></div>
+  </div></section>
+</main>
+<script src="/assets/m.js?v=1"></script>
+<script src="/assets/sky.js?v=1"></script>
+<script src="/assets/w.js?v=1"></script>
+<script src="/assets/clock.js?v=1"></script>
+</body>
+</html>

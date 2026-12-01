@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>world · Heatmap</title>
+<meta name="description" content="Every market on Hyperliquid as a heatmap of the world: grouped by where it lives, sized by how much it traded, coloured by how it moved.">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=1"><link rel="icon" href="/favicon.ico?v=1" sizes="any"><link rel="apple-touch-icon" href="/fav-180.png?v=1">
+<meta property="og:title" content="world · Heatmap"><meta property="og:image" content="https://world-markets.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/m.css?v=1">
+<link rel="stylesheet" href="/assets/w.css?v=1">
+<style>
+.hm { position: relative; height: min(78vh, 760px); min-height: 520px; border: 1px solid var(--line); border-radius: 20px; background: #050810; overflow: hidden; }
+.rg { position: absolute; border: 1px solid rgba(4,6,13,.9); background: rgba(11,17,30,.6); overflow: hidden; }
+.rg > .rh { position: absolute; left: 0; right: 0; top: 0; height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 10px; font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--tx); background: rgba(4,6,13,.75); z-index: 2; white-space: nowrap; overflow: hidden; }
+.rg > .rh small { color: var(--mu); letter-spacing: .02em; text-transform: none; font-weight: 500; }
+.rg > .rh i { width: 6px; height: 6px; border-radius: 50%; background: var(--di); flex: none; } .rg > .rh i.o { background: var(--up); }
+.tl2 { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid rgba(4,6,13,.85); color: #fff; text-align: center; overflow: hidden; cursor: pointer;
+  transition: filter .2s, transform .2s; opacity: 0; animation: tpop .6s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes tpop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+.tl2:hover { filter: brightness(1.25); z-index: 3; }
+.tl2 .ic { width: 22px; height: 22px; } .tl2 b { font: 700 13px var(--sans); letter-spacing: -.01em; } .tl2 em { font: 600 11.5px var(--mono); font-style: normal; } .tl2 small { font: 500 10px var(--mono); opacity: .75; }
+.tl2.s .ic, .tl2.s small { display: none; } .tl2.xs b, .tl2.xs em { font-size: 10px; } .tl2.xxs > * { display: none; }
+.tip { position: fixed; z-index: 60; pointer-events: none; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 12px; background: rgba(11,17,30,.96); font: 500 12px/1.5 var(--mono); color: var(--mu); min-width: 190px; opacity: 0; transition: opacity .15s; }
+.tip b { color: var(--tx); font: 600 14px var(--sans); display: block; margin-bottom: 4px; }
+.fc2 { display: flex; gap: 10px; flex-wrap: wrap; } .hm.only .tl2.shut { filter: grayscale(1) brightness(.45); } .hm.only .tl2.shut:hover { filter: grayscale(.3) brightness(.9); }
+.hk { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
+.scale { display: flex; align-items: center; gap: 8px; font: 500 11px var(--mono); color: var(--mu); } .scale i { width: 160px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgba(218,70,88,.9), rgba(218,70,88,.2), #1b2438, rgba(28,170,112,.2), rgba(28,170,112,.9)); }
+</style>
+</head>
+<body data-page="heat">
+<main class="pg">
+  <header class="ph"><div class="wrap">
+    <div class="eyebrow rv"><b>Heatmap</b><i class="eln"></i><span id="hn">—</span></div>
+    <h1 class="rv d1">The whole world, <span>in one picture.</span></h1>
+    <p class="lede rv d2">Every market on Hyperliquid, grouped by where it lives. The bigger the tile, the more it traded today; green or red by its move over 24 hours. Tap a tile to trade it.</p>
+  </div></header>
+  <div class="wrap">
+    <div class="hk"><div class="fc2"><div class="seg" id="by"><button type="button" class="on" data-b="vol">Size by volume</button><button type="button" data-b="oi">Size by open interest</button></div><div class="seg" id="hl"><button type="button" class="on" data-h="all">Show all</button><button type="button" data-h="open">Light up open exchanges</button></div></div><div class="scale"><span>−6%</span><i></i><span>+6%</span></div></div>
+    <div class="hm" id="hm"><div class="empty" style="margin:40px">Loading every market…</div></div>
+  </div>
+  <div class="tip" id="tip"></div>
+</main>
+<script src="/assets/m.js?v=1"></script>
+<script src="/assets/sky.js?v=1"></script>
+<script src="/assets/w.js?v=1"></script>
+<script src="/assets/heat.js?v=1"></script>
+</body>
+</html>

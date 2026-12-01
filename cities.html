@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>world · Cities</title>
+<meta name="description" content="Every stock exchange city on world: its clock, its hours, whether its doors are open, and every market that calls it home, live from Hyperliquid.">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=1"><link rel="icon" href="/favicon.ico?v=1" sizes="any"><link rel="apple-touch-icon" href="/fav-180.png?v=1">
+<meta property="og:title" content="world · Cities"><meta property="og:image" content="https://world-markets.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/m.css?v=1">
+<link rel="stylesheet" href="/assets/w.css?v=1">
+<style>.scrub{display:flex;align-items:center;gap:14px;margin-top:14px}.scrub span{flex:none;min-width:190px;font-size:12.5px;color:var(--mu)}.scrub input{flex:1;accent-color:#ffd59a;height:28px}.scrub .chip{flex:none}@media (max-width:640px){.scrub{flex-wrap:wrap}.scrub span{min-width:0;width:100%}}</style>
+</head>
+<body data-page="cities">
+<main class="pg">
+  <header class="ph"><div class="wrap">
+    <div class="eyebrow rv"><b>Cities</b><i class="eln"></i><span id="cnow">—</span></div>
+    <h1 class="rv d1">Twelve cities. <span>One market that never closes.</span></h1>
+    <p class="lede rv d2" id="clede">Every exchange on Earth keeps office hours. Here is each one right now: its clock, its doors, and every Hyperliquid market that follows it.</p>
+  </div></header>
+  <div class="wrap"><div class="wmap rv d2"><canvas id="wm" aria-label="World map: day and night right now, with every exchange city"></canvas>
+    <div class="lg2"><span><i style="background:#45e6a0"></i>open</span><span><i style="background:#ffb066"></i>lunch break</span><span><i style="background:#c7d0e0"></i>closed</span><span><i style="background:#ffd59a"></i>the sun is overhead here</span></div></div>
+    <div class="scrub rv d3"><span class="mono" id="scT">Now</span><input type="range" id="scr" min="-720" max="720" step="15" value="0" aria-label="Scrub through the day"><button class="chip" type="button" id="scN">Back to now</button></div></div>
+  <nav class="chips" aria-label="Cities"><div class="wrap" id="chips"></div></nav>
+  <div id="cities"></div>
+  <section class="blk" id="everywhere"><div class="wrap">
+    <div class="eyebrow"><b>∞</b><i class="eln"></i>Everywhere</div>
+    <h2>Crypto has no city. <span>It never had a bell.</span></h2>
+    <p class="lede">Bitcoin, Ether, HYPE and every other crypto perp trade on Hyperliquid around the clock, the way they always have.</p>
+    <div class="wt" id="crypto"><div class="empty">Loading…</div></div>
+  </div></section>
+  <section class="blk" id="private"><div class="wrap">
+    <div class="eyebrow"><b>◇</b><i class="eln"></i>Before the bell</div>
+    <h2>No exchange yet. <span>Already trading here.</span></h2>
+    <p class="lede">Pre-IPO companies have no home exchange and no hours. On Hyperliquid they trade like everything else: all day, every day.</p>
+    <div class="wt" id="pre"><div class="empty">Loading…</div></div>
+  </div></section>
+</main>
+<script src="/assets/land2.js?v=1"></script>
+<script src="/assets/m.js?v=1"></script>
+<script src="/assets/sky.js?v=1"></script>
+<script src="/assets/w.js?v=1"></script>
+<script src="/assets/cities.js?v=1"></script>
+</body>
+</html>
