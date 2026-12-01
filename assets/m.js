@@ -165,14 +165,18 @@ const M = (() => {
   // nav, the same on every page
   function nav() {
     const page = document.body.dataset.page || 'home';
-    const L = [['app', '/app', 'Terminal'], ['earth', '/earth', 'Earth'], ['cities', '/cities', 'Cities'], ['night', '/night', 'Night shift'], ['clock', '/clock', 'Clock'], ['heat', '/heat', 'Heatmap'], ['markets', '/markets', 'Markets'], ['traders', '/traders', 'Traders'], ['docs', '/docs', 'Docs']];
+    const L = [['app', '/app', 'Terminal'], ['earth', '/earth', 'Earth'], ['cities', '/cities', 'Cities'], ['night', '/night', 'Night shift'], ['clock', '/clock', 'Clock'], ['heat', '/heat', 'Heatmap'], ['markets', '/markets', 'Markets'], ['traders', '/traders', 'Traders']];
+    const MORE = [['weekend', '/weekend', 'Weekend gap', 'Friday close to Monday open'], ['docs', '/docs', 'Docs', 'A day on Earth, explained'], ['developers', '/developers', 'Developers', 'How every number is fetched'], ['status', '/status', 'Status', 'Every data source, checked live']];
+    const mon = MORE.some(([k]) => k === page), mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     const h = document.createElement('header'); h.className = 'nav';
     h.innerHTML = `<a class="brand" href="/" aria-label="world home">${mark(26)}world</a>
-      <nav class="links">${L.map(([k, href, t]) => `<a href="${href}" class="${k === page ? 'on' : ''}">${t}</a>`).join('')}</nav>
-      <div class="cta"><button class="btn ghost cbtn" type="button" data-conn>Connect</button><a class="btn" href="/app">Open terminal <span class="ar">→</span></a><button class="menu" aria-label="Menu" aria-expanded="false"><i></i><i></i></button></div>
-      <div class="drop">${L.map(([k, href, t]) => `<a href="${href}" class="${k === page ? 'on' : ''}">${t}</a>`).join('')}<button type="button" class="dcon" data-conn>Connect</button></div>`;
+      <nav class="links">${L.map(([k, href, t]) => `<a href="${href}" class="${k === page ? 'on' : ''}">${t}</a>`).join('')}<div class="more"><button type="button" class="mbt${mon ? ' on' : ''}" aria-expanded="false" aria-haspopup="true">More<i></i></button><div class="mdd" role="menu">${MORE.map(([k, href, t, d]) => `<a href="${href}" role="menuitem" class="${k === page ? 'on' : ''}"><b>${t}</b><small>${d}</small></a>`).join('')}</div></div></nav>
+      <div class="cta"><button class="kbtn" type="button" data-kp aria-label="Search markets, cities and pages"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><span>Search</span><kbd>${mac ? '⌘' : 'Ctrl'} K</kbd></button><button class="btn ghost cbtn" type="button" data-conn>Connect</button><a class="btn" href="/app">Open terminal <span class="ar">→</span></a><button class="menu" aria-label="Menu" aria-expanded="false"><i></i><i></i></button></div>
+      <div class="drop">${[...L, ...MORE].map(([k, href, t]) => `<a href="${href}" class="${k === page ? 'on' : ''}">${t}</a>`).join('')}<button type="button" class="dcon" data-kp>Search</button><button type="button" class="dcon" data-conn>Connect</button></div>`;
     document.body.prepend(h);
     const mb = h.querySelector('.menu'); mb.addEventListener('click', () => { const o = h.classList.toggle('mopen'); mb.setAttribute('aria-expanded', o); });
+    const mo = h.querySelector('.more'), mbt = h.querySelector('.mbt'); mbt.addEventListener('click', e => { e.stopPropagation(); const o = mo.classList.toggle('open'); mbt.setAttribute('aria-expanded', o); });
+    document.addEventListener('click', e => { if (!mo.contains(e.target)) { mo.classList.remove('open'); mbt.setAttribute('aria-expanded', false); } });
     const shut = () => { h.classList.remove('mopen'); mb.setAttribute('aria-expanded', false); };
     document.addEventListener('click', e => { if (h.classList.contains('mopen') && !h.contains(e.target)) shut(); }); addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
     const onScroll = () => h.classList.toggle('solid', scrollY > 30 || (page !== 'home' && page !== 'earth')); onScroll(); addEventListener('scroll', onScroll, { passive: true });
@@ -237,6 +241,52 @@ const M = (() => {
   }
   function progress() { const b = document.createElement('div'); b.className = 'prog'; document.body.append(b);
     const f = () => { const h = document.documentElement.scrollHeight - innerHeight; b.style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h) : 0})`; }; f(); addEventListener('scroll', f, { passive: true }); }
-  addEventListener('DOMContentLoaded', () => { words(); reveal(); hover(); if (!START) progress(); });
-  return { logo, logoIn, conn, setConn, provider, cxOpen, venue, session, zone, funding, DEXNAME, ws, live: () => LIVE, $, $$, esc, RM, info, markets, mids, candles, book, trades, account, top, px, pct, usd, short, cls, roll, countTo, flash, reveal, spark, mark, NAMES };
+  // ---- search everything: markets, cities, pages and actions (⌘K, Ctrl+K or /)
+  const KPAGES = [['/', 'Home', 'The live Earth, in orbit'], ['/earth', 'Earth', 'From orbit down to one trade'], ['/cities', 'Cities', 'Twelve exchange cities, live'], ['/night', 'Night shift', 'Every closed market since its bell'], ['/clock', 'Clock', 'Every bell, in your time'], ['/heat', 'Heatmap', 'Every market in one picture'], ['/markets', 'Markets', 'Every market in one table'], ['/traders', 'Traders', 'Who trades, and when'], ['/weekend', 'Weekend gap', 'Friday close to Monday open'], ['/status', 'Status', 'Every data source, checked live'], ['/developers', 'Developers', 'How every number is fetched'], ['/docs', 'Docs', 'A day on Earth, explained'], ['/app', 'Terminal', 'Chart, book, trades and your orders']];
+  let KM = null, KI = 0;
+  function kpShell() { let el = $('#kp'); if (el) return el; el = document.createElement('div'); el.id = 'kp'; el.className = 'kp'; el.hidden = true;
+    el.innerHTML = `<div class="kpp" role="dialog" aria-modal="true" aria-label="Search world"><div class="kpi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input placeholder="Search markets, cities and pages" autocomplete="off" spellcheck="false" aria-label="Search"><kbd>esc</kbd></div><div class="kpl" role="listbox"></div><div class="kpf"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div></div>`;
+    document.body.append(el); el.addEventListener('click', e => { if (e.target === el) kpClose(); });
+    const inp = $('input', el); inp.addEventListener('input', () => { KI = 0; kpDraw(); });
+    inp.addEventListener('keydown', e => { const R = $$('.kpr', el); if (e.key === 'ArrowDown') { e.preventDefault(); KI = Math.min(R.length - 1, KI + 1); kpMark(); } else if (e.key === 'ArrowUp') { e.preventDefault(); KI = Math.max(0, KI - 1); kpMark(); } else if (e.key === 'Enter') { e.preventDefault(); const r = R[KI]; if (r) r.click(); } });
+    el.addEventListener('mousemove', e => { const r = e.target.closest('.kpr'); if (!r) return; const i = $$('.kpr', el).indexOf(r); if (i >= 0 && i !== KI) { KI = i; kpMark(); } });
+    el.addEventListener('click', e => { const r = e.target.closest('.kpr[data-act]'); if (!r) return; e.preventDefault(); kpClose(); if (r.dataset.act === 'conn') cxOpen(); if (r.dataset.act === 'copy') { try { navigator.clipboard.writeText(location.href); } catch (x) { } } });
+    return el; }
+  function kpMark() { const R = $$('#kp .kpr'); R.forEach((r, i) => r.classList.toggle('on', i === KI)); const r = R[KI]; if (r) r.scrollIntoView({ block: 'nearest' }); }
+  function kpDraw() {
+    const el = kpShell(), q = $('input', el).value.trim().toLowerCase(), W2 = window.W, n = Date.now(), G = [];
+    const item = (href, ic, t, sub, meta, act) => `<a class="kpr" href="${href}"${act ? ` data-act="${act}"` : ''} role="option"><span class="kic">${ic}</span><span class="kpt"><b>${t}</b><small>${sub}</small></span><span class="kpm">${meta || ''}</span></a>`;
+    const pg = KPAGES.filter(([, t, d]) => !q || t.toLowerCase().includes(q) || d.toLowerCase().includes(q)).map(([h, t, d]) => item(h, '<i class="kpg"></i>', esc(t), esc(d), ''));
+    const ct = W2 ? W2.EX.filter(e => !q || e.city.toLowerCase().includes(q) || e.name.toLowerCase().includes(q) || e.k.toLowerCase().includes(q)).map(e => { const s = W2.state(e, n), p = W2.parts(e.tz, n);
+      return item('/cities#' + e.k.toLowerCase(), `<i class="kcd ${s.open ? 'o' : s.lunch ? 'l' : ''}"></i>`, esc(e.city), esc(e.name), `<span class="mono">${String(p.h).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}</span><em class="${s.open ? 'up' : ''}">${s.open ? 'open' : s.lunch ? 'lunch' : 'closed'}</em>`); }) : [];
+    let mk = [];
+    if (KM) { const sc = r => { const s2 = (r.sym || '').toLowerCase(), nm = ((window.W && W2.nameOf(r)) || r.name || '').toLowerCase(); return !q ? r.vol : s2 === q ? 4e15 : s2.startsWith(q) ? 3e15 + r.vol : s2.includes(q) ? 2e15 + r.vol : nm.includes(q) ? 1e15 + r.vol : -1; };
+      mk = KM.map(r => [sc(r), r]).filter(x => x[0] >= 0).sort((a, b) => b[0] - a[0]).slice(0, q ? 8 : 6).map(([, r]) => { const h = W2 ? W2.home(r) : { ex: null }; return item('/app?m=' + encodeURIComponent(r.coin), logo(r.coin, r.sym), esc(r.sym) + ' <span class="kpn">' + esc(W2 ? W2.nameOf(r) : r.name) + '</span>', h.ex ? esc(h.ex.city) : r.cat === 'Crypto' ? 'Everywhere' : esc(r.cat), `<span class="mono">${px(r.px)}</span><em class="${cls(r.ch)}">${pct(r.ch)}</em>`); }); }
+    const ac = [['#', 'Connect a wallet', 'See your positions and P&L', 'conn'], ['#', 'Copy this page\'s link', location.pathname, 'copy']].filter(([, t]) => !q || t.toLowerCase().includes(q)).map(([h, t, d, a]) => item(h, '<i class="kpa"></i>', esc(t), esc(d), '', a));
+    if (mk.length) G.push(['Markets', mk]); if (ct.length) G.push([q ? 'Cities' : 'Cities right now', ct]); if (pg.length) G.push(['Pages', pg]); if (ac.length) G.push(['Actions', ac]);
+    $('.kpl', el).innerHTML = G.length ? G.map(([t, a]) => `<div class="kph">${t}</div>${a.join('')}`).join('') : `<div class="kpe">Nothing on Earth matches “${esc(q)}”.</div>${!KM ? '<div class="kpe">Markets are still loading.</div>' : ''}`;
+    KI = Math.min(KI, Math.max(0, $$('#kp .kpr').length - 1)); kpMark();
+  }
+  function kpOpen() { const el = kpShell(); el.hidden = false; requestAnimationFrame(() => el.classList.add('in')); const inp = $('input', el); inp.value = ''; KI = 0; kpDraw(); setTimeout(() => inp.focus(), 30);
+    if (!KM) markets().then(r => { KM = r; if (!el.hidden) kpDraw(); }).catch(() => { }); }
+  function kpClose() { const el = $('#kp'); if (!el || el.hidden) return; el.classList.remove('in'); setTimeout(() => { el.hidden = true; }, 160); }
+  addEventListener('keydown', e => { const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); const el = $('#kp'); if (el && !el.hidden) kpClose(); else kpOpen(); }
+    else if (e.key === '/' && !typing) { e.preventDefault(); kpOpen(); } else if (e.key === 'Escape') kpClose(); });
+  document.addEventListener('click', e => { if (e.target.closest('[data-kp]')) { e.preventDefault(); const h = $('.nav'); if (h) h.classList.remove('mopen'); kpOpen(); } });
+  // ---- bells while you browse: a small note when an exchange opens, closes or breaks for lunch
+  function bells() {
+    if (!window.W || START) return; const prev = {}, T0 = Date.now();
+    const chk = () => { const n = Date.now(); W.EX.forEach(e => { const s = W.state(e, n), k = s.open ? 'open' : s.lunch ? 'lunch' : 'closed'; if (prev[e.k] && prev[e.k] !== k && n - T0 > 4000) bellToast(e, prev[e.k], k, s); prev[e.k] = k; }); };
+    chk(); setInterval(() => { if (!document.hidden) chk(); }, 15000);
+  }
+  function bellToast(e, from, to, s) {
+    let box = $('#btoast'); if (!box) { box = document.createElement('div'); box.id = 'btoast'; box.className = 'btoast'; box.setAttribute('aria-live', 'polite'); document.body.append(box); }
+    const p = W.parts(e.tz, Date.now()), verb = to === 'open' ? (from === 'lunch' ? 'is back from lunch' : 'just opened') : to === 'lunch' ? 'stopped for lunch' : 'just closed', nx = s.until ? (to === 'open' ? 'closes in ' : 'opens in ') + W.dur(s.until - Date.now()) : '';
+    const el = document.createElement('div'); el.className = 'bti ' + to; el.innerHTML = `<i></i><div><b>${esc(e.city)} ${verb}</b><small>${esc(e.name)} · ${String(p.h).padStart(2, '0')}:${String(p.mi).padStart(2, '0')} there${nx ? ' · ' + nx : ''}</small></div><button type="button" aria-label="Dismiss">×</button>`;
+    box.append(el); while (box.children.length > 3) box.firstChild.remove(); requestAnimationFrame(() => el.classList.add('in'));
+    const off = () => { el.classList.remove('in'); setTimeout(() => el.remove(), 300); }; el.querySelector('button').onclick = off; setTimeout(off, 9000);
+  }
+  addEventListener('DOMContentLoaded', () => { words(); reveal(); hover(); if (!START) progress(); bells(); });
+  return { kpOpen, bellToast, logo, logoIn, conn, setConn, provider, cxOpen, venue, session, zone, funding, DEXNAME, ws, live: () => LIVE, $, $$, esc, RM, info, markets, mids, candles, book, trades, account, top, px, pct, usd, short, cls, roll, countTo, flash, reveal, spark, mark, NAMES };
 })();
