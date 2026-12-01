@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://world-markets-iota.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://world-markets-iota.vercel.app/og.png">
 <link rel="preload" href="/fonts/Inter.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/assets/m.css?v=2">
-<link rel="stylesheet" href="/assets/home.css?v=2">
+<link rel="stylesheet" href="/assets/home.css?v=3">
 </head>
 <body data-page="earth">
 <nav class="altm" id="altm" aria-label="Altitude"></nav>
@@ -19,7 +19,7 @@
   <section class="ds" id="top">
     <div class="dst" id="dst">
       <canvas id="earth" aria-hidden="true"></canvas><canvas id="earthFx" aria-label="The Earth right now, with its twelve stock exchanges. Drag to turn it."></canvas>
-      <div class="dsk" id="dsk"><div class="eyebrow"><b id="dsA">35,786 km</b><i class="eln"></i><span id="dsT">Orbit</span></div></div>
+      <div class="dsk" id="dsk"><div class="eyebrow"><b>●</b><span id="dsT">The whole planet</span></div></div>
       <div class="orb" id="orb">
         <h1 class="oh"><span class="a">The Earth,</span> <span class="b">right now.</span></h1>
         <p class="ol">Twelve stock exchanges on one turning planet. Scroll to fall through it, from orbit to a single trade.</p>
@@ -35,7 +35,7 @@
 
   <section class="sec" id="wall">
     <div class="wrap">
-      <div class="eyebrow rv"><b>10 km</b><i class="eln"></i>The clock wall</div>
+      <div class="eyebrow rv"><b>●</b>The clock wall</div>
       <h2 class="h2 rv d1">Twelve clocks. <span>One floor that never closes.</span></h2>
       <p class="lede rv d2">Each dial is one whole day in that city, midnight at the top. The green arc is when its exchange is open, the dark band is its night, and the hand is the time there right now.</p>
       <div class="cw" id="cw"></div>
@@ -44,7 +44,7 @@
 
   <section class="sec alt" id="dep">
     <div class="wrap">
-      <div class="eyebrow rv"><b>1 km</b><i class="eln"></i>Departures</div>
+      <div class="eyebrow rv"><b>●</b>Next bells</div>
       <h2 class="h2 rv d1">The next bells, <span>on the board.</span></h2>
       <p class="lede rv d2">Every opening bell, closing bell and lunch break coming up on Earth, in your own time. The board turns over as they ring.</p>
       <div class="fb rv d2" id="fb" role="table" aria-label="The next bells"></div>
@@ -53,17 +53,26 @@
 
   <section class="sec" id="towns">
     <div class="wrap">
-      <div class="eyebrow rv"><b>300 m</b><i class="eln"></i>Home towns</div>
+      <div class="eyebrow rv"><b>●</b>Home towns</div>
       <h2 class="h2 rv d1">Every market, <span>pinned to the city it follows.</span></h2>
-      <p class="lede rv d2">Samsung sits on Seoul. Nvidia sits on New York. Gold is priced in London. Each dot is one market on Hyperliquid, sized by what traded in the last day and coloured by how far it moved. Crypto has no home town, so it floats over the Pacific.</p>
+      <p class="lede rv d2">Samsung sits on Seoul. Nvidia sits on New York. Gold is priced in London. Each dot is one market on Hyperliquid, sized by what traded in the last day and coloured by how far it moved. Crypto has no home town, so it floats over the Pacific. Pre-IPO companies have no exchange yet, so they are left off the map.</p>
     </div>
     <div class="twm rv d2" id="twm"><canvas id="twc" aria-label="A map of every market on Hyperliquid, placed on the city whose exchange it follows"></canvas><div class="twt" id="twt" hidden></div></div>
     <div class="wrap"><div class="twl mono rv"><span><i class="u"></i>up in 24 hours</span><span><i class="d"></i>down in 24 hours</span><span><i class="z"></i>bigger dot, more traded</span><span id="twn"></span></div></div>
   </section>
 
-  <section class="sec alt" id="sleep">
+  <section class="sec alt" id="money">
     <div class="wrap">
-      <div class="eyebrow rv"><b>30 m</b><i class="eln"></i>While they sleep</div>
+      <div class="eyebrow rv"><b>●</b>Where the money trades</div>
+      <h2 class="h2 rv d1">Today's volume, <span>city by city.</span></h2>
+      <p class="lede rv d2">Everything that traded on Hyperliquid in the last 24 hours, added up by home town. A striped bar means that city's exchange is shut right now and its markets are trading anyway.</p>
+      <div class="mny rv d2" id="mny"><div class="empty">Adding up the last 24 hours…</div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sleep">
+    <div class="wrap">
+      <div class="eyebrow rv"><b>●</b>Since the bell</div>
       <h2 class="h2 rv d1">The city sleeps. <span>Its stocks don't.</span></h2>
       <p class="lede rv d2">The moment an exchange rings its closing bell, world starts counting. This is how far each market has moved on Hyperliquid since its home exchange closed, ranked live.</p>
       <div class="bbh mono rv d2"><span>Market</span><span>Closed</span><span>At the bell → now</span><span class="bbm">Move since the bell</span></div>
@@ -72,10 +81,10 @@
     </div>
   </section>
 
-  <section class="sec" id="tape">
+  <section class="sec alt" id="tape">
     <div class="wrap two">
       <div class="tpl">
-        <div class="eyebrow rv"><b>0 m</b><i class="eln"></i>Street level</div>
+        <div class="eyebrow rv"><b>●</b>The tape</div>
         <h2 class="h2 rv d1">Every print <span>lands somewhere.</span></h2>
         <p class="lede rv d2">Straight from Hyperliquid's order books: crypto, Wall Street, Seoul, Tokyo, London gold. Each trade lights up the city its market follows.</p>
         <div class="tst rv d3"><div><b class="mono" id="tsN">—</b><span>trades in the last minute</span></div><div><b class="mono" id="tsV">—</b><span>traded in the last minute</span></div><div><b class="mono" id="tsB">—</b><span>bought, not sold</span></div></div>
@@ -85,9 +94,9 @@
     <div class="wrap"><div class="ms rv"><canvas id="ms" aria-hidden="true"></canvas></div></div>
   </section>
 
-  <section class="sec alt" id="book">
+  <section class="sec" id="book">
     <div class="wrap">
-      <div class="eyebrow rv"><b>1 market</b><i class="eln"></i>One order book</div>
+      <div class="eyebrow rv"><b>●</b>One order book</div>
       <h2 class="h2 rv d1">Its exchange is shut. <span>Its order book isn't.</span></h2>
       <p class="lede rv d2">The deepest zoom: one live Hyperliquid order book, streamed into your browser. These are the busiest markets whose home exchange is closed right now.</p>
       <div class="ob rv d2" id="ob">
@@ -101,10 +110,10 @@
     </div>
   </section>
 
-  <section class="sec" id="trade">
+  <section class="sec alt" id="trade">
     <div class="wrap two">
       <div>
-        <div class="eyebrow rv"><b>1 trade</b><i class="eln"></i>Yours</div>
+        <div class="eyebrow rv"><b>●</b>Your trade</div>
         <h2 class="h2 rv d1">The last zoom <span>is your own order.</span></h2>
         <p class="lede rv d2">Connect a wallet and approve one trading key on Hyperliquid. It can place and cancel orders. It can never withdraw. Every order is signed in your browser and goes straight to Hyperliquid's book, whatever time it is in the city.</p>
         <div class="bts2 rv d3"><a class="btn" href="/app">Open terminal <span class="ar">→</span></a><button class="btn ghost" type="button" data-conn>Connect</button></div>
@@ -132,7 +141,7 @@
 
   <section class="sec" id="all">
     <div class="wrap">
-      <div class="eyebrow rv"><b>35,786 km</b><i class="eln"></i>Back up to orbit</div>
+      <div class="eyebrow rv"><b>●</b>Every market</div>
       <h2 class="h2 rv d1">Zoom all the way out. <span>Every market at once.</span></h2>
       <p class="lede rv d2">Counted live from every perp venue on Hyperliquid, its own and the HIP-3 venues that list stocks, indices, metals, oil and currencies, grouped by where on Earth they live.</p>
       <div class="ct" id="ct"></div>
@@ -143,7 +152,7 @@
 
   <section class="sec alt" id="notes">
     <div class="wrap">
-      <div class="eyebrow rv"><b>Log</b><i class="eln"></i>Field notes</div>
+      <div class="eyebrow rv"><b>●</b>Field notes</div>
       <h2 class="h2 rv d1">How it works, <span>and what people ask.</span></h2>
       <div class="nt2">
         <div class="nts">
@@ -176,7 +185,7 @@
 <script src="/assets/m.js?v=2"></script>
 <script src="/assets/sky.js?v=1"></script>
 <script src="/assets/w.js?v=1"></script>
-<script src="/assets/earth.js?v=1"></script>
-<script src="/assets/home.js?v=3"></script>
+<script src="/assets/earth.js?v=3"></script>
+<script src="/assets/home.js?v=4"></script>
 </body>
 </html>
