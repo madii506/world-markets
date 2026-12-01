@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>world · Earth</title>
+<meta name="description" content="A descent through the live Earth, from orbit to one trade: where the sun is, which exchanges are open, every market pinned to its home town, a live order book, and everything at once.">
+<meta name="theme-color" content="#03050c">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=1"><link rel="icon" type="image/png" sizes="64x64" href="/fav-64.png?v=1"><link rel="icon" href="/favicon.ico?v=1" sizes="any"><link rel="apple-touch-icon" href="/fav-180.png?v=1">
+<meta property="og:title" content="world · Earth"><meta property="og:description" content="From orbit to one trade. Every market on Earth, live.">
+<meta property="og:image" content="https://world-markets-iota.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://world-markets-iota.vercel.app/og.png">
+<link rel="preload" href="/fonts/Inter.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/assets/m.css?v=2">
+<link rel="stylesheet" href="/assets/home.css?v=2">
+</head>
+<body data-page="earth">
+<nav class="altm" id="altm" aria-label="Altitude"></nav>
+<main>
+  <section class="ds" id="top">
+    <div class="dst" id="dst">
+      <canvas id="earth" aria-hidden="true"></canvas><canvas id="earthFx" aria-label="The Earth right now, with its twelve stock exchanges. Drag to turn it."></canvas>
+      <div class="dsk" id="dsk"><div class="eyebrow"><b id="dsA">35,786 km</b><i class="eln"></i><span id="dsT">Orbit</span></div></div>
+      <div class="orb" id="orb">
+        <h1 class="oh"><span class="a">The Earth,</span> <span class="b">right now.</span></h1>
+        <p class="ol">Twelve stock exchanges on one turning planet. Scroll to fall through it, from orbit to a single trade.</p>
+      </div>
+      <div class="ort" id="ort"></div>
+      <div class="rgw" id="rgw"><div class="rgc" id="rgc"></div><div class="rgd" id="rgd"></div></div>
+      <div class="tcw" id="tcw"><div class="tcard" id="tcard"></div></div>
+      <div class="tdots" id="tdots" aria-hidden="true"></div>
+      <div class="tpr" id="tpr"><i id="tbar"></i></div>
+      <div class="sch mono" id="sch" aria-hidden="true"><i></i>Scroll to descend</div>
+    </div>
+  </section>
+
+  <section class="sec" id="wall">
+    <div class="wrap">
+      <div class="eyebrow rv"><b>10 km</b><i class="eln"></i>The clock wall</div>
+      <h2 class="h2 rv d1">Twelve clocks. <span>One floor that never closes.</span></h2>
+      <p class="lede rv d2">Each dial is one whole day in that city, midnight at the top. The green arc is when its exchange is open, the dark band is its night, and the hand is the time there right now.</p>
+      <div class="cw" id="cw"></div>
+    </div>
+  </section>
+
+  <section class="sec alt" id="dep">
+    <div class="wrap">
+      <div class="eyebrow rv"><b>1 km</b><i class="eln"></i>Departures</div>
+      <h2 class="h2 rv d1">The next bells, <span>on the board.</span></h2>
+      <p class="lede rv d2">Every opening bell, closing bell and lunch break coming up on Earth, in your own time. The board turns over as they ring.</p>
+      <div class="fb rv d2" id="fb" role="table" aria-label="The next bells"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="towns">
+    <div class="wrap">
+      <div class="eyebrow rv"><b>300 m</b><i class="eln"></i>Home towns</div>
+      <h2 class="h2 rv d1">Every market, <span>pinned to the city it follows.</span></h2>
+      <p class="lede rv d2">Samsung sits on Seoul. Nvidia sits on New York. Gold is priced in London. Each dot is one market on Hyperliquid, sized by what traded in the last day and coloured by how far it moved. Crypto has no home town, so it floats over the Pacific.</p>
+    </div>
+    <div class="twm rv d2" id="twm"><canvas id="twc" aria-label="A map of every market on Hyperliquid, placed on the city whose exchange it follows"></canvas><div class="twt" id="twt" hidden></div></div>
+    <div class="wrap"><div class="twl mono rv"><span><i class="u"></i>up in 24 hours</span><span><i class="d"></i>down in 24 hours</span><span><i class="z"></i>bigger dot, more traded</span><span id="twn"></span></div></div>
+  </section>
+
+  <section class="sec alt" id="sleep">
+    <div class="wrap">
+      <div class="eyebrow rv"><b>30 m</b><i class="eln"></i>While they sleep</div>
+      <h2 class="h2 rv d1">The city sleeps. <span>Its stocks don't.</span></h2>
+      <p class="lede rv d2">The moment an exchange rings its closing bell, world starts counting. This is how far each market has moved on Hyperliquid since its home exchange closed, ranked live.</p>
+      <div class="bbh mono rv d2"><span>Market</span><span>Closed</span><span>At the bell → now</span><span class="bbm">Move since the bell</span></div>
+      <div class="bb" id="bb"><div class="empty">Reading every closed market…</div></div>
+      <div class="more rv"><a class="btn ghost" href="/night">The whole night shift <span class="ar">→</span></a></div>
+    </div>
+  </section>
+
+  <section class="sec" id="tape">
+    <div class="wrap two">
+      <div class="tpl">
+        <div class="eyebrow rv"><b>0 m</b><i class="eln"></i>Street level</div>
+        <h2 class="h2 rv d1">Every print <span>lands somewhere.</span></h2>
+        <p class="lede rv d2">Straight from Hyperliquid's order books: crypto, Wall Street, Seoul, Tokyo, London gold. Each trade lights up the city its market follows.</p>
+        <div class="tst rv d3"><div><b class="mono" id="tsN">—</b><span>trades in the last minute</span></div><div><b class="mono" id="tsV">—</b><span>traded in the last minute</span></div><div><b class="mono" id="tsB">—</b><span>bought, not sold</span></div></div>
+      </div>
+      <div class="tp rv d2" id="tp" aria-live="off"><div class="empty">Listening to the books…</div></div>
+    </div>
+    <div class="wrap"><div class="ms rv"><canvas id="ms" aria-hidden="true"></canvas></div></div>
+  </section>
+
+  <section class="sec alt" id="book">
+    <div class="wrap">
+      <div class="eyebrow rv"><b>1 market</b><i class="eln"></i>One order book</div>
+      <h2 class="h2 rv d1">Its exchange is shut. <span>Its order book isn't.</span></h2>
+      <p class="lede rv d2">The deepest zoom: one live Hyperliquid order book, streamed into your browser. These are the busiest markets whose home exchange is closed right now.</p>
+      <div class="ob rv d2" id="ob">
+        <div class="obt" id="obt" role="tablist" aria-label="Markets"></div>
+        <div class="obg">
+          <div class="obi" id="obi"><div class="empty">Finding the busiest sleeping markets…</div></div>
+          <div class="obk" id="obk" aria-live="off"></div>
+          <div class="obr" id="obr" aria-live="off"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="trade">
+    <div class="wrap two">
+      <div>
+        <div class="eyebrow rv"><b>1 trade</b><i class="eln"></i>Yours</div>
+        <h2 class="h2 rv d1">The last zoom <span>is your own order.</span></h2>
+        <p class="lede rv d2">Connect a wallet and approve one trading key on Hyperliquid. It can place and cancel orders. It can never withdraw. Every order is signed in your browser and goes straight to Hyperliquid's book, whatever time it is in the city.</p>
+        <div class="bts2 rv d3"><a class="btn" href="/app">Open terminal <span class="ar">→</span></a><button class="btn ghost" type="button" data-conn>Connect</button></div>
+      </div>
+      <div class="flow rv d2" aria-hidden="true">
+        <div class="fn"><b>Your wallet</b><span>signs one approval</span></div>
+        <div class="fl"><i></i></div>
+        <div class="fn g"><b>Trading key</b><span>in your browser, can't withdraw</span></div>
+        <div class="fl"><i></i></div>
+        <div class="fn"><b>Hyperliquid</b><span>your order on the book</span></div>
+        <ul class="fs mono"><li>No sign-up</li><li>No deposit to world</li><li>Turn trading off in one tap</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="kin" id="kin">
+    <div class="kst"><div class="wrap">
+      <p class="kl" data-i="0">Wall Street closes at <b>4:00 pm</b>.</p>
+      <p class="kl" data-i="1">London at <b>4:30</b>. Seoul at <b>3:30</b>.</p>
+      <p class="kl" data-i="2">Tokyo stops for <b>lunch</b>.</p>
+      <p class="kl" data-i="3">Every exchange on Earth shuts for the <b>weekend</b>.</p>
+      <p class="kl big" data-i="4">world <span>never does.</span></p>
+    </div></div>
+  </section>
+
+  <section class="sec" id="all">
+    <div class="wrap">
+      <div class="eyebrow rv"><b>35,786 km</b><i class="eln"></i>Back up to orbit</div>
+      <h2 class="h2 rv d1">Zoom all the way out. <span>Every market at once.</span></h2>
+      <p class="lede rv d2">Counted live from every perp venue on Hyperliquid, its own and the HIP-3 venues that list stocks, indices, metals, oil and currencies, grouped by where on Earth they live.</p>
+      <div class="ct" id="ct"></div>
+    </div>
+    <div class="mq rv" id="mq"></div>
+    <div class="wrap"><div class="mhm rv" id="mhm"></div><div class="more"><a class="btn ghost" href="/heat">Open the world heatmap <span class="ar">→</span></a></div></div>
+  </section>
+
+  <section class="sec alt" id="notes">
+    <div class="wrap">
+      <div class="eyebrow rv"><b>Log</b><i class="eln"></i>Field notes</div>
+      <h2 class="h2 rv d1">How it works, <span>and what people ask.</span></h2>
+      <div class="nt2">
+        <div class="nts">
+          <div class="nn rv d1"><span class="mono">01</span><div><b>Live from Hyperliquid</b><p>Prices, books, trades and funding come straight from Hyperliquid's public API and websocket, in your browser. Nothing on this page is a sample.</p></div></div>
+          <div class="nn rv d2"><span class="mono">02</span><div><b>Twelve exchange clocks</b><p>Regular weekday hours for New York, Toronto, São Paulo, London, Frankfurt, Johannesburg, Mumbai, Shanghai, Hong Kong, Seoul, Tokyo and Sydney, with daylight saving handled. Holidays aren't included.</p></div></div>
+          <div class="nn rv d3"><span class="mono">03</span><div><b>The real sun</b><p>Day and night on every globe, map and dial come from the sun's actual position right now, worked out in your browser.</p></div></div>
+          <div class="nn rv d4"><span class="mono">04</span><div><b>The bell price</b><p>Since the bell compares the price now with Hyperliquid's own price in the half hour that ended at the closing bell.</p></div></div>
+          <div class="nn rv d4"><span class="mono">05</span><div><b>Your keys stay yours</b><p>The trading key lives only in your browser. world never holds funds and never asks your wallet to send any.</p></div></div>
+        </div>
+        <div class="fq">
+          <details class="rv"><summary>How can a stock trade when its exchange is closed?</summary><p>On Hyperliquid these markets are perpetual futures that track the stock or index. They trade 24 hours a day, 7 days a week, so the price keeps moving at night and on weekends while the exchange itself is shut.</p></details>
+          <details class="rv"><summary>What does "since the bell" mean?</summary><p>For every market whose home exchange is closed, world finds Hyperliquid's price at the moment the closing bell rang and compares it with the price now. It shows what the market did while its city was asleep.</p></details>
+          <details class="rv"><summary>Why is crypto over the Pacific?</summary><p>Crypto has no exchange and no home town, so on the map it floats in the middle of the ocean, open to every time zone at once.</p></details>
+          <details class="rv"><summary>Can I trade on world?</summary><p>Yes. Connect a wallet, approve a trading key once, and trade any market from the terminal. Orders go straight to your own Hyperliquid account.</p></details>
+          <details class="rv"><summary>Does world hold my money?</summary><p>No. Your funds stay in your Hyperliquid account. The trading key can place and cancel orders but can never withdraw, and you can switch it off any time.</p></details>
+          <details class="rv"><summary>What does it cost?</summary><p>world is free to use. Trades pay Hyperliquid's normal fees and nothing else.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <h2 class="h2 rv">Every market on Earth. <span>Never closed.</span></h2>
+      <div class="bts2 rv d1"><a class="btn" href="/app">Open terminal <span class="ar">→</span></a><a class="btn ghost" href="/">Back to the start</a></div>
+    </div>
+  </section>
+</main>
+<script src="/assets/land2.js?v=1"></script>
+<script src="/assets/m.js?v=2"></script>
+<script src="/assets/sky.js?v=1"></script>
+<script src="/assets/w.js?v=1"></script>
+<script src="/assets/earth.js?v=1"></script>
+<script src="/assets/home.js?v=2"></script>
+</body>
+</html>
