@@ -162,7 +162,7 @@
   // ================= 300 m: home towns, every market pinned to its city =================
   const TWN = (() => {
     const box = $('#twm'), cv = $('#twc'), x = cv.getContext('2d'), tip = $('#twt'), L = window.LAND, LAT0 = 72, LAT1 = -48, LON0 = -168, LON1 = 180;
-    let w = 0, h = 0, dpr = 1, sc = 1, ox = 0, oy = 0, nodes = [], labels = [], vis = false, t0 = 0, hov = null, land = null, landAt = 0; const BYC = {};
+    let w = 0, h = 0, dpr = 1, sc = 1, ox = 0, oy = 0, nodes = [], labels = [], CB = [], vis = false, t0 = 0, hov = null, land = null, landAt = 0; const BYC = {};
     const pj = (la, lo) => [ox + (lo - LON0) * sc, oy + (LAT0 - la) * sc], dots = [];
     if (L) L.rows.forEach((hx, r) => { const la = L.lat0 - r * L.step; if (r % 2) return; const n = L.n[r]; for (let c = 0; c < n; c += 2) if ((c >> 2) < hx.length && parseInt(hx[c >> 2], 16) & (8 >> (c & 3))) { const lo = -180 + (c + .5) * 360 / n; if (lo >= LON0 && la <= LAT0 && la >= LAT1) dots.push([la, lo, W.vec(la, lo)]); } });
     const ANCH = { crypto: { lat: 4, lon: -146, label: 'EVERYWHERE · CRYPTO' }, private: { lat: 31, lon: -44, label: 'PRE-IPO' } };
@@ -172,13 +172,13 @@
     function layout() {
       if (!ROWS.length || !w) return; const mx = Math.max(...ROWS.map(r => r.vol || 0), 1), k = Math.max(.62, Math.min(1.25, sc / 3.6)), G = new Map();
       const all = ROWS.map(r => { const hm = W.home(r), key = hm.ex ? hm.ex.k : hm.kind === 'private' ? 'private' : 'crypto', an = hm.ex ? { lat: hm.ex.lat, lon: hm.ex.lon } : ANCH[key];
-        return { r, key, ax: pj(an.lat, an.lon)[0], ay: pj(an.lat, an.lon)[1], rad: (1.7 + 7.6 * Math.sqrt((r.vol || 0) / mx)) * k }; }).sort((a, b) => b.rad - a.rad);
+        return { r, key, ax: pj(an.lat, an.lon)[0], ay: pj(an.lat, an.lon)[1], rad: (2 + 8.6 * Math.pow((r.vol || 0) / mx, .32)) * k }; }).sort((a, b) => b.rad - a.rad);
       const cell = 16, grid = new Map(), gk = (i, j) => i * 100003 + j, put = q => { const kk = gk(Math.floor(q.x / cell), Math.floor(q.y / cell)); let b = grid.get(kk); if (!b) grid.set(kk, b = []); b.push(q); };
       const fits = (px, py, rr) => { const m2 = rr + 12, i0 = Math.floor((px - m2) / cell), i1 = Math.floor((px + m2) / cell), j0 = Math.floor((py - m2) / cell), j1 = Math.floor((py + m2) / cell);
         for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const b = grid.get(gk(i, j)); if (b) for (const q of b) { const dx = q.x - px, dy = q.y - py, d = q.rad + rr + 1; if (dx * dx + dy * dy < d * d) return false; } } return true; };
       all.forEach((q, i) => { let s = 0; for (; s < 6000; s++) { const a = s * 2.39996, d = 2.1 * Math.sqrt(s) * k, px = q.ax + Math.cos(a) * d, py = q.ay + Math.sin(a) * d * .9; if (fits(px, py, q.rad)) { q.x = px; q.y = py; break; } }
         if (q.x == null) { q.x = q.ax; q.y = q.ay; } q.dl = Math.min(i, 160) * 5; put(q); if (!G.has(q.key)) G.set(q.key, []); G.get(q.key).push(q); BYC[q.r.coin] = q; });
-      nodes = all; labels = [];
+      nodes = all; labels = []; CB = [...G.values()].map(g => [Math.min(...g.map(q => q.x - q.rad)), Math.min(...g.map(q => q.y - q.rad)), Math.max(...g.map(q => q.x + q.rad)), Math.max(...g.map(q => q.y + q.rad))]);
       W.EX.forEach(e => { const g = G.get(e.k), [px, py] = pj(e.lat, e.lon); const top = g ? Math.min(...g.map(q => q.y - q.rad)) : py; labels.push({ x: px, y: top - 8, t: e.city.toUpperCase(), n: g ? g.length : 0, e }); });
       Object.entries(ANCH).forEach(([key, a]) => { const g = G.get(key); if (!g) return; const [px] = pj(a.lat, a.lon), top = Math.min(...g.map(q => q.y - q.rad)); labels.push({ x: px, y: top - 8, t: a.label, n: g.length }); });
       const nn = $('#twn'); if (nn) nn.textContent = `${ROWS.length} markets on ${new Set(nodes.map(q => q.key)).size} home towns`;
@@ -196,7 +196,8 @@
         if (q === hov) { x.strokeStyle = '#fff'; x.lineWidth = 1.6; x.beginPath(); x.arc(px, py, rr + 2.5, 0, 7); x.stroke(); }
         if (q.pt) { const v = (t - q.pt) / 900; if (v < 1) { x.strokeStyle = q.ps === 'A' ? `rgba(255,120,135,${(1 - v) * .9})` : `rgba(120,255,190,${(1 - v) * .9})`; x.lineWidth = 1.2; x.beginPath(); x.arc(px, py, rr + 2 + v * 12, 0, 7); x.stroke(); } else q.pt = 0; } });
       x.font = '600 10px Inter, system-ui, sans-serif'; x.textAlign = 'center'; const bx = [];
-      labels.forEach(l => { if (!l.n && w < 700) return; const tw = x.measureText(l.t).width, b = [l.x - tw / 2 - 3, l.y - 9, l.x + tw / 2 + 3, l.y + 3]; if (bx.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return; bx.push(b);
+      const ov = (b, q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1];
+      [...labels].sort((a, b) => b.n - a.n).forEach(l => { if (!l.n && w < 700) return; const tw = x.measureText(l.t).width, b = [l.x - tw / 2 - 3, l.y - 9, l.x + tw / 2 + 3, l.y + 3]; if (bx.some(q => ov(b, q)) || (!l.n && CB.some(q => ov(b, q)))) return; bx.push(b);
         x.fillStyle = 'rgba(4,6,13,.7)'; x.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); x.fillStyle = l.n ? 'rgba(233,238,246,.92)' : 'rgba(233,238,246,.42)'; x.fillText(l.t, l.x, l.y); });
       x.textAlign = 'left'; }
     requestAnimationFrame(draw);
