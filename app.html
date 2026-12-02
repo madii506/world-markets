@@ -11,9 +11,19 @@
 <meta property="og:title" content="world · Terminal"><meta property="og:image" content="https://world-markets-iota.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/m.css?v=3">
 <link rel="stylesheet" href="/assets/app.css?v=1">
+<style>
+.wca { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; flex-wrap: wrap; }
+.wca .wt { font: 700 14px var(--sans); letter-spacing: -.01em; } .wca .cl { font: 600 11px var(--mono); letter-spacing: .12em; color: #ffd59a; }
+.wca code { font: 500 12.5px var(--mono); color: var(--tx); white-space: nowrap; } .wca .cs { display: none; }
+.wca button, .wca a { height: 30px; padding: 0 12px; border-radius: 999px; font: 600 12px var(--sans); display: inline-flex; align-items: center; white-space: nowrap; }
+.wca button { background: var(--tx); color: #070a12; } .wca a { color: var(--mu); border: 1px solid var(--line2); } .wca a:hover { color: var(--tx); }
+.wca .wn { margin-left: auto; color: var(--mu); font-size: 12.5px; }
+@media (max-width: 760px) { .wca .cf, .wca .cl, .wca .wn { display: none; } .wca .cs { display: inline; } .wca { gap: 6px; padding-left: 12px; flex-wrap: nowrap; } .wca a, .wca button { padding: 0 9px; } }
+</style>
 </head>
 <body data-page="app">
 <main class="tm">
+  <div class="card wca" id="wca"><span class="wt">$WORLD</span><span class="cl">CA</span><code class="cf">FgzYH3FScqW3k4vGXFNUACwcHsvyTQWomp5A9cmmyTLA</code><code class="cs">FgzYH3…mmyTLA</code><button type="button" data-ca>Copy</button><a href="https://jup.ag/swap/SOL-FgzYH3FScqW3k4vGXFNUACwcHsvyTQWomp5A9cmmyTLA" target="_blank" rel="noopener">Buy</a><a href="https://dexscreener.com/solana/FgzYH3FScqW3k4vGXFNUACwcHsvyTQWomp5A9cmmyTLA" target="_blank" rel="noopener">Chart</a><span class="wn">Launched on Raydium</span></div>
   <!-- the market you're on -->
   <header class="th card">
     <button class="mkb" id="mkb" aria-haspopup="dialog" title="All markets (/)"><span class="ic lg" id="hIc">—</span><span class="mkn"><b id="hName">Loading markets…</b><small class="mono" id="hSym">HYPERLIQUID</small></span><svg class="car" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.5 7 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -124,5 +134,10 @@
 <script src="/assets/app.js?v=1"></script>
 <script src="/assets/land2.js?v=1"></script>
 <script src="/assets/apphome.js?v=1"></script>
+<script>// copy the $WORLD contract address
+document.addEventListener('click', async e => { const b = e.target.closest('[data-ca]'); if (!b) return; e.preventDefault(); const ca = 'FgzYH3FScqW3k4vGXFNUACwcHsvyTQWomp5A9cmmyTLA';
+  try { await navigator.clipboard.writeText(ca); } catch (x) { const t = document.createElement('textarea'); t.value = ca; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (y) { } t.remove(); }
+  b.textContent = 'Copied'; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Copy'; }, 1400); });
+</script>
 </body>
 </html>
